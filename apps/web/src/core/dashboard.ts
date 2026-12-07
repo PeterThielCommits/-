@@ -547,6 +547,9 @@ export async function getDashboard(filters: Filters, ctxIn?: ClinicContext): Pro
       action_label: 'Подобрать кандидатов',
     });
   }
+  // Ссылка «Открыть записи» должна показывать весь горизонт, а не период по умолчанию:
+  // иначе счётчик в брифе (все будущие записи) не совпадёт с числом строк в реестре.
+  const futureHref = `/appointments?risk=high&scope=upcoming&from=${ctx.anchorDate}&to=${addDays(ctx.anchorDate, 7)}`;
   if (modelAvailable && high > 0) {
     alerts.push({
       id: 'high_risk',
@@ -554,7 +557,7 @@ export async function getDashboard(filters: Filters, ctxIn?: ClinicContext): Pro
       title: `Высокий риск неявки: ${high} записей`,
       description: `Суммарно ${formatMinutes(highMinutes)} слотов под риском. Рекомендуется обзвон и подтверждение за 48 часов.`,
       metric: `${high}`,
-      href: '/appointments?risk=high&scope=upcoming',
+      href: futureHref,
       action_label: 'Открыть записи',
     });
   }
@@ -593,7 +596,7 @@ export async function getDashboard(filters: Filters, ctxIn?: ClinicContext): Pro
         `Суммарно ${formatMinutes(highMinutes)} под риском неявки. При подтверждении ~25% ` +
         `удастся сохранить около ${formatMinutes(recoverable)} врачебного времени.`,
       metric: `${high} записей · ${formatMinutes(highMinutes)}`,
-      href: '/appointments?risk=high&scope=upcoming',
+      href: futureHref,
     });
   }
   const freeMinutes = asNumber(slots.free_minutes);

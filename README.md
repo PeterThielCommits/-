@@ -87,7 +87,7 @@ bash ../../scripts/verify.sh   # полный прогон: typecheck → tests 
 | P0 Неизменяемый журнал аудита | `/audit` | AT-09 |
 | P0 Сид идемпотентен, seed=42 | `npm run seed` | AT-01 |
 | P1 7-дневный прогноз, explainability, мультифилиальность, автотесты | всё приложение | `npm test`, `tests/test_acceptance.py` |
-| P2 Сводка для руководителя, экспорт CSV/PDF, сравнение моделей, расширенный RBAC | `/recommendations` («Резюме»), CSV на каждом экране, `/model` | раздел 6 |
+| P2 Сводка для руководителя, экспорт CSV/PDF, сравнение моделей, расширенный RBAC | `/recommendations` («Резюме»), CSV на каждом экране + `GET /api/v1/export`, `/model` | раздел 6 |
 | API `/api/v1` + OpenAPI | `/docs`, `/api/v1/openapi.json` | AT-12, e2e §8 |
 
 **Экраны:** Обзор · Записи и риски · Прогноз · Мощности и слоты · Рекомендации · Обзвон ·
@@ -240,7 +240,7 @@ tests                   приёмочные тесты AT-01 … AT-12 (pytest)
 ```bash
 cd apps/web
 npm test                       # 33 юнит-теста (vitest)
-npm run test:e2e               # 53 проверки золотого сценария по HTTP
+npm run test:e2e               # 60 проверок золотого сценария по HTTP
 cd ../.. && .venv/bin/python -m pytest tests/test_acceptance.py -v   # AT-01…AT-12
 ```
 

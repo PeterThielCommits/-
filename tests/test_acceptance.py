@@ -92,15 +92,19 @@ def test_at01_seed_is_idempotent():
     if os.environ.get("SKIP_SEED") == "1":
         pytest.skip("SKIP_SEED=1")
 
-    first = post("/admin/seed", json={"force": True}, headers={"x-medflow-role": "ops_director"})
+    # Перегенерация данных — право технического администратора (см. RBAC).
+    first = post("/admin/seed", json={"force": True}, headers=TECH_ADMIN)
     assert first.status_code == 200, first.text[:300]
     first_data = payload(first)
 
-    second = post("/admin/seed", json={"force": True}, headers={"x-medflow-role": "ops_director"})
+    second = post("/admin/seed", json={"force": True}, headers=TECH_ADMIN)
     assert second.status_code == 200, second.text[:300]
     second_data = payload(second)
 
     assert first_data["rows"] == second_data["rows"], "повторный сид изменил количество строк"
+    # Роль без права admin.seed не должна перегенерировать данные.
+    forbidden = post("/admin/seed", json={"force": True}, headers=COORDINATOR)
+    assert forbidden.status_code == 403, "RBAC не защищает перегенерацию данных"
     assert second_data["dataset_version"].endswith("seed42")
     assert second_data["rows"]["appointments"] > 5_000
     assert second_data["rows"]["branches"] >= 3

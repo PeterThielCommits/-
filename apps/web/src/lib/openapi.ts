@@ -453,6 +453,35 @@ export function buildOpenApiSpec(baseUrl = 'http://localhost:3000') {
           responses: responses({ type: 'object' }),
         },
       },
+      '/export': {
+        get: {
+          tags: ['data'],
+          summary: 'Полная выгрузка среза в CSV (не только текущая страница)',
+          description:
+            'Возвращает файл text/csv (UTF-8 BOM, разделитель «;», CRLF) с Content-Disposition. ' +
+            'Заголовки X-Export-Rows и X-Export-Columns позволяют проверить объём без разбора CSV.',
+          parameters: [
+            {
+              name: 'entity',
+              in: 'query',
+              required: false,
+              description: 'Что выгружаем',
+              schema: { type: 'string', enum: ['appointments', 'waitlist', 'recommendations', 'audit'], default: 'appointments' },
+            },
+            ...filterParams,
+          ],
+          responses: {
+            200: {
+              description: 'CSV-файл (UTF-8 BOM, разделитель «;», перенос CRLF)',
+              content: { 'text/csv': { schema: { type: 'string' } } },
+            },
+            400: {
+              description: 'Неизвестный entity или некорректные фильтры',
+              content: { 'application/json': { schema: errorEnvelope } },
+            },
+          },
+        },
+      },
       '/admin/seed': {
         post: {
           tags: ['admin'],

@@ -445,10 +445,10 @@ table(
     [
         ["Слой", "Выбор", "Почему"],
         ["UI", "Next.js 14 (App Router), React 18, Tailwind, Recharts", "один деплой, доступность, русский/казахский"],
-        ["API", "Route handlers + zod, OpenAPI 3.1", "строгая валидация, единый конверт, 20 путей"],
+        ["API", "Route handlers + zod, OpenAPI 3.1", "строгая валидация, единый конверт, 21 путь"],
         ["Данные", "PostgreSQL / PGlite (WASM)", "настоящий SQL без установки на демо"],
         ["ML", "Python + scikit-learn → JSON-артефакт", "обучение офлайн, инференс в TS < 1 мс"],
-        ["Тесты", "vitest · pytest · собственный e2e", "33 + 12 + 53 проверки"],
+        ["Тесты", "vitest · pytest · собственный e2e", "33 + 12 + 60 проверок"],
     ],
     col_widths=[13, 42, 45],
     font=13,

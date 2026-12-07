@@ -2,6 +2,7 @@
 
 import { ensureReady, getDb } from '../lib/db';
 import { getClinicContext, type ClinicContext } from './context';
+import { invalidateCache } from '../lib/cache';
 import { ROLE_LABELS, type DemoRole } from './config';
 
 export interface AuditItem {
@@ -153,5 +154,8 @@ export async function writeAuditEvent(params: {
       new Date().toISOString(),
     ],
   );
+  // Любая запись в журнал = состоявшаяся мутация: производные агрегаты (проверки целостности)
+  // больше не актуальны.
+  invalidateCache();
   return id;
 }

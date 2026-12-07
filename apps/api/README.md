@@ -2,7 +2,7 @@
 
 API реализовано внутри `apps/web` (`src/app/api/v1/**` + `src/core/**`) и доступно по
 `http://localhost:3000/api/v1`. Контракт: [`../docs/api-contract.md`](../docs/api-contract.md),
-машиночитаемо — `GET /api/v1/openapi.json` (OpenAPI 3.1, 20 путей), интерактивно — `/docs`.
+машиночитаемо — `GET /api/v1/openapi.json` (OpenAPI 3.1, 21 путь), интерактивно — `/docs`.
 
 ## Почему отдельного сервиса нет
 

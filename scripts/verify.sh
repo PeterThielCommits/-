@@ -124,7 +124,7 @@ else
 fi
 
 if [ "$SERVER_READY" -eq 1 ]; then
-  run "e2e: 53 проверки золотого сценария" bash -lc "cd '$WEB' && BASE_URL='$BASE_URL' npx tsx scripts/e2e.ts"
+  run "e2e: 60 проверок золотого сценария" bash -lc "cd '$WEB' && BASE_URL='$BASE_URL' npx tsx scripts/e2e.ts"
 else
   skip "e2e пропущен без сервера"
 fi

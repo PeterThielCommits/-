@@ -231,6 +231,38 @@ async function main() {
       'unified error envelope',
       bad.status === 400 && typeof badBody?.error?.code === 'string' && typeof badBody?.error?.message === 'string',
     );
+    check('OpenAPI documents the bulk export', Boolean(spec.data.paths?.['/export']));
+  });
+
+  await section('9. Bulk CSV export', async () => {
+    const exportStarted = performance.now();
+    const response = await fetch(`${BASE}/api/v1/export?entity=appointments&from=2026-12-01&to=2026-12-07`);
+    // `response.text()` по спецификации съедает BOM, поэтому проверяем первые байты отдельно.
+    const bytes = new Uint8Array(await response.clone().arrayBuffer()).slice(0, 3);
+    const body = await response.text();
+    timings.push({ name: 'GET /export (CSV)', ms: Math.round(performance.now() - exportStarted) });
+    check('CSV export answers 200', response.status === 200, `HTTP ${response.status}`);
+    check(
+      'CSV is served as a downloadable file',
+      (response.headers.get('content-type') ?? '').includes('text/csv') &&
+        (response.headers.get('content-disposition') ?? '').includes('attachment'),
+    );
+    check(
+      'CSV starts with a UTF-8 BOM and a semicolon-separated header',
+      bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf && body.split('\r\n')[0].includes(';'),
+    );
+    const rows = Number(response.headers.get('x-export-rows') ?? 0);
+    check('export covers the whole slice, not one page', rows > 200, `rows=${rows}`);
+    check(
+      'CSV contains Russian column labels',
+      body.split('\r\n')[0].includes('Пациент') && body.split('\r\n')[0].includes('Филиал'),
+    );
+    const unknown = await fetch(`${BASE}/api/v1/export?entity=unknown`);
+    const unknownBody = await unknown.json();
+    check(
+      'unknown export entity is a documented 400',
+      unknown.status === 400 && unknownBody?.error?.code === 'validation_error',
+    );
   });
 
   console.log('\nLatency:');

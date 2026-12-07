@@ -122,6 +122,13 @@ export default function AppointmentsPage() {
     }
   };
 
+  const exportHref = useMemo(() => {
+    const params = new URLSearchParams({ entity: 'appointments', from: filters.from, to: filters.to });
+    if (filters.branch) params.set('branch', filters.branch);
+    if (filters.specialty) params.set('specialty', filters.specialty);
+    return `/api/v1/export?${params.toString()}`;
+  }, [filters.branch, filters.specialty, filters.from, filters.to]);
+
   const exportCsv = () => {
     if (!data) return;
     downloadCsv(
@@ -159,8 +166,15 @@ export default function AppointmentsPage() {
               Обновить
             </Button>
             <Button variant="secondary" size="sm" onClick={exportCsv} disabled={!data}>
-              CSV
+              CSV страницы
             </Button>
+            <a
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-soft transition-colors hover:bg-slate-50"
+              href={exportHref}
+              title="Выгрузить весь срез за период (не только текущую страницу)"
+            >
+              CSV среза
+            </a>
           </>
         }
       />

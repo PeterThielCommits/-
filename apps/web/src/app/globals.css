@@ -1,0 +1,103 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --canvas: #f4f7fb;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  @apply bg-canvas text-ink antialiased;
+  font-feature-settings: 'cv11', 'ss01';
+  font-variant-numeric: tabular-nums;
+}
+
+/* Focus ring that stays visible on every surface (accessibility) */
+:focus-visible {
+  @apply outline-none ring-2 ring-brand-600 ring-offset-2 ring-offset-white;
+}
+
+.skeleton {
+  background-image: linear-gradient(90deg, #eef2f7 0px, #f8fafc 40px, #eef2f7 80px);
+  background-size: 400px 100%;
+  @apply animate-shimmer rounded-md;
+}
+
+.card {
+  @apply rounded-xl border border-line bg-surface shadow-card;
+}
+
+.card-pad {
+  @apply p-4 sm:p-5;
+}
+
+.section-title {
+  @apply text-sm font-semibold tracking-tight text-ink;
+}
+
+.muted {
+  @apply text-xs text-ink-muted;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom scrollbars for dense tables */
+.thin-scroll::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  @apply rounded-full bg-line;
+}
+.thin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Recharts tooltips should feel native */
+.recharts-default-tooltip {
+  @apply rounded-lg border border-line bg-surface px-3 py-2 text-xs shadow-pop !important;
+}
+
+/* ------------------------------------------------------------------ print / PDF --- */
+/* "Печать / PDF" uses the browser print pipeline: no server-side PDF renderer needed,
+   the same page becomes a clean A4 report (sidebar and controls hidden). */
+@media print {
+  .no-print,
+  nav[aria-label='Основная навигация'],
+  aside,
+  header button,
+  a[href^='/docs'] {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+  }
+  main {
+    padding: 0 !important;
+    max-width: none !important;
+  }
+  .card,
+  section,
+  table {
+    break-inside: avoid;
+    box-shadow: none !important;
+  }
+  .card {
+    border: 1px solid #e2e8f0 !important;
+  }
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+}

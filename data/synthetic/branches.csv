@@ -1,0 +1,5 @@
+branch_id,name_ru,name_kz,city,city_zone,active
+BR-ALM-01,MedLine Алматы-Центр,MedLine Алматы-Орталық,Алматы,центр города,true
+BR-ALM-02,MedLine Алматы-Юг,MedLine Алматы-Оңтүстік,Алматы,спальный район,true
+BR-AST-01,MedLine Астана-Есиль,MedLine Астана-Есіл,Астана,деловой центр,true
+BR-SHY-01,MedLine Шымкент-Плаза,MedLine Шымкент-Плаза,Шымкент,пригород,true

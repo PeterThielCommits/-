@@ -1,0 +1,3806 @@
+{
+  "model_version": "noshow-lr-v1.0.0",
+  "tolerance": 1e-06,
+  "rows": [
+    {
+      "appointment_id": "APT-013307",
+      "input": {
+        "lead_time_days": 12,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 6,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "app",
+        "specialty": "neurology",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-26T03:45:00+00:00"
+      },
+      "expected_probability": 0.06687972
+    },
+    {
+      "appointment_id": "APT-013674",
+      "input": {
+        "lead_time_days": 14,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 5,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "app",
+        "specialty": "cardiology",
+        "branch_id": "BR-SHY-01",
+        "scheduled_start_at": "2026-11-27T10:45:00+00:00"
+      },
+      "expected_probability": 0.05758391
+    },
+    {
+      "appointment_id": "APT-013627",
+      "input": {
+        "lead_time_days": 3,
+        "previous_no_shows": 2,
+        "previous_cancellations": 0,
+        "previous_visits": 2,
+        "historical_attendance_rate": 0.5,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "neurology",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-11-27T04:45:00+00:00"
+      },
+      "expected_probability": 0.23391601
+    },
+    {
+      "appointment_id": "APT-012545",
+      "input": {
+        "lead_time_days": 4,
+        "previous_no_shows": 1,
+        "previous_cancellations": 0,
+        "previous_visits": 3,
+        "historical_attendance_rate": 0.75,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "call",
+        "specialty": "pediatrics",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-21T05:35:00+00:00"
+      },
+      "expected_probability": 0.25337852
+    },
+    {
+      "appointment_id": "APT-012583",
+      "input": {
+        "lead_time_days": 13,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 7,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "neurology",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-11-21T05:30:00+00:00"
+      },
+      "expected_probability": 0.06156222
+    },
+    {
+      "appointment_id": "APT-013119",
+      "input": {
+        "lead_time_days": 9,
+        "previous_no_shows": 0,
+        "previous_cancellations": 1,
+        "previous_visits": 7,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "therapy",
+        "branch_id": "BR-ALM-02",
+        "scheduled_start_at": "2026-11-25T10:55:00+00:00"
+      },
+      "expected_probability": 0.06532723
+    },
+    {
+      "appointment_id": "APT-013670",
+      "input": {
+        "lead_time_days": 4,
+        "previous_no_shows": 5,
+        "previous_cancellations": 0,
+        "previous_visits": 9,
+        "historical_attendance_rate": 0.643,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "call",
+        "specialty": "cardiology",
+        "branch_id": "BR-SHY-01",
+        "scheduled_start_at": "2026-11-27T08:15:00+00:00"
+      },
+      "expected_probability": 0.21266028
+    },
+    {
+      "appointment_id": "APT-014114",
+      "input": {
+        "lead_time_days": 14,
+        "previous_no_shows": 3,
+        "previous_cancellations": 0,
+        "previous_visits": 3,
+        "historical_attendance_rate": 0.5,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "neurology",
+        "branch_id": "BR-ALM-02",
+        "scheduled_start_at": "2026-12-01T04:15:00+00:00"
+      },
+      "expected_probability": 0.72578423
+    },
+    {
+      "appointment_id": "APT-012965",
+      "input": {
+        "lead_time_days": 2,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 4,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "pediatrics",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-11-24T08:20:00+00:00"
+      },
+      "expected_probability": 0.06797644
+    },
+    {
+      "appointment_id": "APT-013904",
+      "input": {
+        "lead_time_days": 4,
+        "previous_no_shows": 2,
+        "previous_cancellations": 1,
+        "previous_visits": 1,
+        "historical_attendance_rate": 0.333,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "call",
+        "specialty": "therapy",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-11-30T08:10:00+00:00"
+      },
+      "expected_probability": 0.56413724
+    },
+    {
+      "appointment_id": "APT-014948",
+      "input": {
+        "lead_time_days": 18,
+        "previous_no_shows": 1,
+        "previous_cancellations": 0,
+        "previous_visits": 7,
+        "historical_attendance_rate": 0.875,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "pediatrics",
+        "branch_id": "BR-SHY-01",
+        "scheduled_start_at": "2026-12-05T08:35:00+00:00"
+      },
+      "expected_probability": 0.24154679
+    },
+    {
+      "appointment_id": "APT-014850",
+      "input": {
+        "lead_time_days": 6,
+        "previous_no_shows": 1,
+        "previous_cancellations": 0,
+        "previous_visits": 1,
+        "historical_attendance_rate": 0.5,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "call",
+        "specialty": "therapy",
+        "branch_id": "BR-SHY-01",
+        "scheduled_start_at": "2026-12-04T06:25:00+00:00"
+      },
+      "expected_probability": 0.09306229
+    },
+    {
+      "appointment_id": "APT-013771",
+      "input": {
+        "lead_time_days": 43,
+        "previous_no_shows": 2,
+        "previous_cancellations": 0,
+        "previous_visits": 5,
+        "historical_attendance_rate": 0.714,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "pediatrics",
+        "branch_id": "BR-SHY-01",
+        "scheduled_start_at": "2026-11-28T09:55:00+00:00"
+      },
+      "expected_probability": 0.20054509
+    },
+    {
+      "appointment_id": "APT-014232",
+      "input": {
+        "lead_time_days": 15,
+        "previous_no_shows": 1,
+        "previous_cancellations": 0,
+        "previous_visits": 4,
+        "historical_attendance_rate": 0.8,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "therapy",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-12-02T08:45:00+00:00"
+      },
+      "expected_probability": 0.13894562
+    },
+    {
+      "appointment_id": "APT-014291",
+      "input": {
+        "lead_time_days": 7,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 2,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "call",
+        "specialty": "therapy",
+        "branch_id": "BR-ALM-02",
+        "scheduled_start_at": "2026-12-02T04:00:00+00:00"
+      },
+      "expected_probability": 0.24036743
+    },
+    {
+      "appointment_id": "APT-013418",
+      "input": {
+        "lead_time_days": 4,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 4,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "call",
+        "specialty": "neurology",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-11-26T05:45:00+00:00"
+      },
+      "expected_probability": 0.04261354
+    },
+    {
+      "appointment_id": "APT-014248",
+      "input": {
+        "lead_time_days": 0,
+        "previous_no_shows": 3,
+        "previous_cancellations": 2,
+        "previous_visits": 6,
+        "historical_attendance_rate": 0.667,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "cardiology",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-12-02T08:15:00+00:00"
+      },
+      "expected_probability": 0.28847004
+    },
+    {
+      "appointment_id": "APT-014021",
+      "input": {
+        "lead_time_days": 1,
+        "previous_no_shows": 2,
+        "previous_cancellations": 0,
+        "previous_visits": 4,
+        "historical_attendance_rate": 0.667,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "app",
+        "specialty": "therapy",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-12-01T06:40:00+00:00"
+      },
+      "expected_probability": 0.30791161
+    },
+    {
+      "appointment_id": "APT-014419",
+      "input": {
+        "lead_time_days": 4,
+        "previous_no_shows": 1,
+        "previous_cancellations": 0,
+        "previous_visits": 2,
+        "historical_attendance_rate": 0.667,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "cardiology",
+        "branch_id": "BR-SHY-01",
+        "scheduled_start_at": "2026-12-02T10:00:00+00:00"
+      },
+      "expected_probability": 0.42949161
+    },
+    {
+      "appointment_id": "APT-012934",
+      "input": {
+        "lead_time_days": 7,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 3,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "call",
+        "specialty": "neurology",
+        "branch_id": "BR-ALM-02",
+        "scheduled_start_at": "2026-11-24T06:15:00+00:00"
+      },
+      "expected_probability": 0.05384053
+    },
+    {
+      "appointment_id": "APT-014669",
+      "input": {
+        "lead_time_days": 2,
+        "previous_no_shows": 3,
+        "previous_cancellations": 0,
+        "previous_visits": 1,
+        "historical_attendance_rate": 0.25,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "dermatology",
+        "branch_id": "BR-SHY-01",
+        "scheduled_start_at": "2026-12-03T03:15:00+00:00"
+      },
+      "expected_probability": 0.32421175
+    },
+    {
+      "appointment_id": "APT-014268",
+      "input": {
+        "lead_time_days": 14,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 10,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "pediatrics",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-12-02T10:25:00+00:00"
+      },
+      "expected_probability": 0.05170694
+    },
+    {
+      "appointment_id": "APT-012388",
+      "input": {
+        "lead_time_days": 8,
+        "previous_no_shows": 0,
+        "previous_cancellations": 1,
+        "previous_visits": 4,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "call",
+        "specialty": "dermatology",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-20T12:25:00+00:00"
+      },
+      "expected_probability": 0.07506897
+    },
+    {
+      "appointment_id": "APT-015017",
+      "input": {
+        "lead_time_days": 0,
+        "previous_no_shows": 2,
+        "previous_cancellations": 0,
+        "previous_visits": 7,
+        "historical_attendance_rate": 0.778,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "therapy",
+        "branch_id": "BR-ALM-02",
+        "scheduled_start_at": "2026-12-07T04:30:00+00:00"
+      },
+      "expected_probability": 0.34260869
+    },
+    {
+      "appointment_id": "APT-012472",
+      "input": {
+        "lead_time_days": 0,
+        "previous_no_shows": 1,
+        "previous_cancellations": 0,
+        "previous_visits": 2,
+        "historical_attendance_rate": 0.667,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "cardiology",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-11-20T06:30:00+00:00"
+      },
+      "expected_probability": 0.21635667
+    },
+    {
+      "appointment_id": "APT-012702",
+      "input": {
+        "lead_time_days": 0,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 6,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "cardiology",
+        "branch_id": "BR-ALM-02",
+        "scheduled_start_at": "2026-11-23T08:45:00+00:00"
+      },
+      "expected_probability": 0.11514883
+    },
+    {
+      "appointment_id": "APT-012653",
+      "input": {
+        "lead_time_days": 2,
+        "previous_no_shows": 0,
+        "previous_cancellations": 1,
+        "previous_visits": 1,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "call",
+        "specialty": "pediatrics",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-23T10:15:00+00:00"
+      },
+      "expected_probability": 0.22383581
+    },
+    {
+      "appointment_id": "APT-014732",
+      "input": {
+        "lead_time_days": 8,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 3,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "therapy",
+        "branch_id": "BR-ALM-02",
+        "scheduled_start_at": "2026-12-04T06:35:00+00:00"
+      },
+      "expected_probability": 0.27230721
+    },
+    {
+      "appointment_id": "APT-013978",
+      "input": {
+        "lead_time_days": 3,
+        "previous_no_shows": 1,
+        "previous_cancellations": 0,
+        "previous_visits": 7,
+        "historical_attendance_rate": 0.875,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "pediatrics",
+        "branch_id": "BR-SHY-01",
+        "scheduled_start_at": "2026-11-30T03:00:00+00:00"
+      },
+      "expected_probability": 0.05748622
+    },
+    {
+      "appointment_id": "APT-012599",
+      "input": {
+        "lead_time_days": 0,
+        "previous_no_shows": 0,
+        "previous_cancellations": 2,
+        "previous_visits": 3,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "pediatrics",
+        "branch_id": "BR-SHY-01",
+        "scheduled_start_at": "2026-11-21T05:10:00+00:00"
+      },
+      "expected_probability": 0.02781172
+    },
+    {
+      "appointment_id": "APT-013212",
+      "input": {
+        "lead_time_days": 12,
+        "previous_no_shows": 1,
+        "previous_cancellations": 0,
+        "previous_visits": 2,
+        "historical_attendance_rate": 0.667,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "app",
+        "specialty": "endocrinology",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-11-25T12:00:00+00:00"
+      },
+      "expected_probability": 0.30134218
+    },
+    {
+      "appointment_id": "APT-013392",
+      "input": {
+        "lead_time_days": 8,
+        "previous_no_shows": 0,
+        "previous_cancellations": 2,
+        "previous_visits": 6,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "call",
+        "specialty": "therapy",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-11-26T08:50:00+00:00"
+      },
+      "expected_probability": 0.21766567
+    },
+    {
+      "appointment_id": "APT-012805",
+      "input": {
+        "lead_time_days": 7,
+        "previous_no_shows": 1,
+        "previous_cancellations": 0,
+        "previous_visits": 1,
+        "historical_attendance_rate": 0.5,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "cardiology",
+        "branch_id": "BR-SHY-01",
+        "scheduled_start_at": "2026-11-23T12:15:00+00:00"
+      },
+      "expected_probability": 0.1864238
+    },
+    {
+      "appointment_id": "APT-014322",
+      "input": {
+        "lead_time_days": 3,
+        "previous_no_shows": 1,
+        "previous_cancellations": 0,
+        "previous_visits": 5,
+        "historical_attendance_rate": 0.833,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "pediatrics",
+        "branch_id": "BR-ALM-02",
+        "scheduled_start_at": "2026-12-02T05:45:00+00:00"
+      },
+      "expected_probability": 0.12402598
+    },
+    {
+      "appointment_id": "APT-013512",
+      "input": {
+        "lead_time_days": 4,
+        "previous_no_shows": 2,
+        "previous_cancellations": 1,
+        "previous_visits": 3,
+        "historical_attendance_rate": 0.6,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "app",
+        "specialty": "pediatrics",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-27T04:45:00+00:00"
+      },
+      "expected_probability": 0.40450972
+    },
+    {
+      "appointment_id": "APT-013367",
+      "input": {
+        "lead_time_days": 0,
+        "previous_no_shows": 1,
+        "previous_cancellations": 0,
+        "previous_visits": 4,
+        "historical_attendance_rate": 0.8,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "pediatrics",
+        "branch_id": "BR-ALM-02",
+        "scheduled_start_at": "2026-11-26T08:50:00+00:00"
+      },
+      "expected_probability": 0.15836869
+    },
+    {
+      "appointment_id": "APT-014220",
+      "input": {
+        "lead_time_days": 2,
+        "previous_no_shows": 1,
+        "previous_cancellations": 2,
+        "previous_visits": 8,
+        "historical_attendance_rate": 0.889,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "app",
+        "specialty": "dermatology",
+        "branch_id": "BR-SHY-01",
+        "scheduled_start_at": "2026-12-01T05:50:00+00:00"
+      },
+      "expected_probability": 0.28561842
+    },
+    {
+      "appointment_id": "APT-014458",
+      "input": {
+        "lead_time_days": 10,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 3,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "therapy",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-12-03T10:35:00+00:00"
+      },
+      "expected_probability": 0.08187243
+    },
+    {
+      "appointment_id": "APT-014661",
+      "input": {
+        "lead_time_days": 0,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 3,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "pediatrics",
+        "branch_id": "BR-SHY-01",
+        "scheduled_start_at": "2026-12-03T07:55:00+00:00"
+      },
+      "expected_probability": 0.09688819
+    },
+    {
+      "appointment_id": "APT-013054",
+      "input": {
+        "lead_time_days": 11,
+        "previous_no_shows": 2,
+        "previous_cancellations": 0,
+        "previous_visits": 4,
+        "historical_attendance_rate": 0.667,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "app",
+        "specialty": "therapy",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-25T04:45:00+00:00"
+      },
+      "expected_probability": 0.44813101
+    },
+    {
+      "appointment_id": "APT-013044",
+      "input": {
+        "lead_time_days": 6,
+        "previous_no_shows": 1,
+        "previous_cancellations": 0,
+        "previous_visits": 5,
+        "historical_attendance_rate": 0.833,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "app",
+        "specialty": "therapy",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-25T08:15:00+00:00"
+      },
+      "expected_probability": 0.08373816
+    },
+    {
+      "appointment_id": "APT-012621",
+      "input": {
+        "lead_time_days": 6,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 3,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "app",
+        "specialty": "therapy",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-23T10:15:00+00:00"
+      },
+      "expected_probability": 0.0655241
+    },
+    {
+      "appointment_id": "APT-013633",
+      "input": {
+        "lead_time_days": 0,
+        "previous_no_shows": 1,
+        "previous_cancellations": 0,
+        "previous_visits": 7,
+        "historical_attendance_rate": 0.875,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "neurology",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-11-27T09:45:00+00:00"
+      },
+      "expected_probability": 0.05998141
+    },
+    {
+      "appointment_id": "APT-014498",
+      "input": {
+        "lead_time_days": 3,
+        "previous_no_shows": 0,
+        "previous_cancellations": 2,
+        "previous_visits": 3,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "call",
+        "specialty": "dermatology",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-12-03T08:45:00+00:00"
+      },
+      "expected_probability": 0.2178861
+    },
+    {
+      "appointment_id": "APT-012697",
+      "input": {
+        "lead_time_days": 4,
+        "previous_no_shows": 1,
+        "previous_cancellations": 0,
+        "previous_visits": 5,
+        "historical_attendance_rate": 0.833,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "call",
+        "specialty": "therapy",
+        "branch_id": "BR-ALM-02",
+        "scheduled_start_at": "2026-11-23T05:15:00+00:00"
+      },
+      "expected_probability": 0.07756558
+    },
+    {
+      "appointment_id": "APT-012502",
+      "input": {
+        "lead_time_days": 3,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 6,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "therapy",
+        "branch_id": "BR-SHY-01",
+        "scheduled_start_at": "2026-11-20T10:25:00+00:00"
+      },
+      "expected_probability": 0.07555463
+    },
+    {
+      "appointment_id": "APT-014055",
+      "input": {
+        "lead_time_days": 22,
+        "previous_no_shows": 1,
+        "previous_cancellations": 0,
+        "previous_visits": 4,
+        "historical_attendance_rate": 0.8,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "dermatology",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-12-01T08:00:00+00:00"
+      },
+      "expected_probability": 0.19963171
+    },
+    {
+      "appointment_id": "APT-014365",
+      "input": {
+        "lead_time_days": 12,
+        "previous_no_shows": 1,
+        "previous_cancellations": 2,
+        "previous_visits": 4,
+        "historical_attendance_rate": 0.8,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "pediatrics",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-12-02T09:35:00+00:00"
+      },
+      "expected_probability": 0.20904625
+    },
+    {
+      "appointment_id": "APT-014942",
+      "input": {
+        "lead_time_days": 5,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 6,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "call",
+        "specialty": "pediatrics",
+        "branch_id": "BR-SHY-01",
+        "scheduled_start_at": "2026-12-05T03:00:00+00:00"
+      },
+      "expected_probability": 0.08649891
+    },
+    {
+      "appointment_id": "APT-012358",
+      "input": {
+        "lead_time_days": 0,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 2,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "cardiology",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-20T09:45:00+00:00"
+      },
+      "expected_probability": 0.14114018
+    },
+    {
+      "appointment_id": "APT-015031",
+      "input": {
+        "lead_time_days": 4,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 3,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "therapy",
+        "branch_id": "BR-ALM-02",
+        "scheduled_start_at": "2026-12-07T05:05:00+00:00"
+      },
+      "expected_probability": 0.19437962
+    },
+    {
+      "appointment_id": "APT-013395",
+      "input": {
+        "lead_time_days": 13,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 10,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "app",
+        "specialty": "therapy",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-11-26T10:35:00+00:00"
+      },
+      "expected_probability": 0.13036834
+    },
+    {
+      "appointment_id": "APT-013167",
+      "input": {
+        "lead_time_days": 8,
+        "previous_no_shows": 1,
+        "previous_cancellations": 1,
+        "previous_visits": 12,
+        "historical_attendance_rate": 0.923,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "call",
+        "specialty": "therapy",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-11-25T07:15:00+00:00"
+      },
+      "expected_probability": 0.29819529
+    },
+    {
+      "appointment_id": "APT-014111",
+      "input": {
+        "lead_time_days": 11,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 4,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "pediatrics",
+        "branch_id": "BR-ALM-02",
+        "scheduled_start_at": "2026-12-01T10:20:00+00:00"
+      },
+      "expected_probability": 0.1575191
+    },
+    {
+      "appointment_id": "APT-013162",
+      "input": {
+        "lead_time_days": 12,
+        "previous_no_shows": 0,
+        "previous_cancellations": 3,
+        "previous_visits": 8,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "app",
+        "specialty": "therapy",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-11-25T04:00:00+00:00"
+      },
+      "expected_probability": 0.07227812
+    },
+    {
+      "appointment_id": "APT-014053",
+      "input": {
+        "lead_time_days": 0,
+        "previous_no_shows": 5,
+        "previous_cancellations": 1,
+        "previous_visits": 2,
+        "historical_attendance_rate": 0.286,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "neurology",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-12-01T06:15:00+00:00"
+      },
+      "expected_probability": 0.46971368
+    },
+    {
+      "appointment_id": "APT-014250",
+      "input": {
+        "lead_time_days": 19,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 5,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "cardiology",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-12-02T10:00:00+00:00"
+      },
+      "expected_probability": 0.31384939
+    },
+    {
+      "appointment_id": "APT-012657",
+      "input": {
+        "lead_time_days": 8,
+        "previous_no_shows": 0,
+        "previous_cancellations": 1,
+        "previous_visits": 3,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "neurology",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-23T06:30:00+00:00"
+      },
+      "expected_probability": 0.17939475
+    },
+    {
+      "appointment_id": "APT-013799",
+      "input": {
+        "lead_time_days": 0,
+        "previous_no_shows": 2,
+        "previous_cancellations": 0,
+        "previous_visits": 5,
+        "historical_attendance_rate": 0.714,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "cardiology",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-30T10:15:00+00:00"
+      },
+      "expected_probability": 0.15819437
+    },
+    {
+      "appointment_id": "APT-013681",
+      "input": {
+        "lead_time_days": 4,
+        "previous_no_shows": 0,
+        "previous_cancellations": 1,
+        "previous_visits": 4,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "pediatrics",
+        "branch_id": "BR-SHY-01",
+        "scheduled_start_at": "2026-11-27T04:55:00+00:00"
+      },
+      "expected_probability": 0.06228652
+    },
+    {
+      "appointment_id": "APT-014096",
+      "input": {
+        "lead_time_days": 0,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 6,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "cardiology",
+        "branch_id": "BR-ALM-02",
+        "scheduled_start_at": "2026-12-01T12:30:00+00:00"
+      },
+      "expected_probability": 0.03569265
+    },
+    {
+      "appointment_id": "APT-014147",
+      "input": {
+        "lead_time_days": 14,
+        "previous_no_shows": 0,
+        "previous_cancellations": 1,
+        "previous_visits": 3,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "pediatrics",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-12-01T09:20:00+00:00"
+      },
+      "expected_probability": 0.29079719
+    },
+    {
+      "appointment_id": "APT-013566",
+      "input": {
+        "lead_time_days": 9,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 4,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "therapy",
+        "branch_id": "BR-ALM-02",
+        "scheduled_start_at": "2026-11-27T06:10:00+00:00"
+      },
+      "expected_probability": 0.17566891
+    },
+    {
+      "appointment_id": "APT-014641",
+      "input": {
+        "lead_time_days": 8,
+        "previous_no_shows": 2,
+        "previous_cancellations": 0,
+        "previous_visits": 7,
+        "historical_attendance_rate": 0.778,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "therapy",
+        "branch_id": "BR-SHY-01",
+        "scheduled_start_at": "2026-12-03T03:30:00+00:00"
+      },
+      "expected_probability": 0.21286416
+    },
+    {
+      "appointment_id": "APT-013072",
+      "input": {
+        "lead_time_days": 2,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 5,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "pediatrics",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-25T04:45:00+00:00"
+      },
+      "expected_probability": 0.02681022
+    },
+    {
+      "appointment_id": "APT-012654",
+      "input": {
+        "lead_time_days": 5,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 1,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "call",
+        "specialty": "neurology",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-23T03:00:00+00:00"
+      },
+      "expected_probability": 0.22449021
+    },
+    {
+      "appointment_id": "APT-012407",
+      "input": {
+        "lead_time_days": 7,
+        "previous_no_shows": 1,
+        "previous_cancellations": 2,
+        "previous_visits": 5,
+        "historical_attendance_rate": 0.833,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "call",
+        "specialty": "therapy",
+        "branch_id": "BR-ALM-02",
+        "scheduled_start_at": "2026-11-20T07:30:00+00:00"
+      },
+      "expected_probability": 0.25745701
+    },
+    {
+      "appointment_id": "APT-013161",
+      "input": {
+        "lead_time_days": 1,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 6,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "call",
+        "specialty": "dermatology",
+        "branch_id": "BR-ALM-02",
+        "scheduled_start_at": "2026-11-25T13:15:00+00:00"
+      },
+      "expected_probability": 0.15069222
+    },
+    {
+      "appointment_id": "APT-012683",
+      "input": {
+        "lead_time_days": 0,
+        "previous_no_shows": 0,
+        "previous_cancellations": 1,
+        "previous_visits": 1,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "therapy",
+        "branch_id": "BR-ALM-02",
+        "scheduled_start_at": "2026-11-23T06:35:00+00:00"
+      },
+      "expected_probability": 0.06880557
+    },
+    {
+      "appointment_id": "APT-013894",
+      "input": {
+        "lead_time_days": 4,
+        "previous_no_shows": 1,
+        "previous_cancellations": 0,
+        "previous_visits": 7,
+        "historical_attendance_rate": 0.875,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "call",
+        "specialty": "dermatology",
+        "branch_id": "BR-ALM-02",
+        "scheduled_start_at": "2026-11-30T12:00:00+00:00"
+      },
+      "expected_probability": 0.09736806
+    },
+    {
+      "appointment_id": "APT-013783",
+      "input": {
+        "lead_time_days": 14,
+        "previous_no_shows": 1,
+        "previous_cancellations": 1,
+        "previous_visits": 3,
+        "historical_attendance_rate": 0.75,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "therapy",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-30T08:45:00+00:00"
+      },
+      "expected_probability": 0.20451924
+    },
+    {
+      "appointment_id": "APT-013089",
+      "input": {
+        "lead_time_days": 8,
+        "previous_no_shows": 2,
+        "previous_cancellations": 1,
+        "previous_visits": 5,
+        "historical_attendance_rate": 0.714,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "neurology",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-25T07:00:00+00:00"
+      },
+      "expected_probability": 0.25394681
+    },
+    {
+      "appointment_id": "APT-015115",
+      "input": {
+        "lead_time_days": 9,
+        "previous_no_shows": 0,
+        "previous_cancellations": 1,
+        "previous_visits": 4,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "dermatology",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-12-07T03:30:00+00:00"
+      },
+      "expected_probability": 0.1360419
+    },
+    {
+      "appointment_id": "APT-013514",
+      "input": {
+        "lead_time_days": 1,
+        "previous_no_shows": 0,
+        "previous_cancellations": 1,
+        "previous_visits": 5,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "pediatrics",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-27T05:45:00+00:00"
+      },
+      "expected_probability": 0.07189453
+    },
+    {
+      "appointment_id": "APT-013493",
+      "input": {
+        "lead_time_days": 8,
+        "previous_no_shows": 1,
+        "previous_cancellations": 0,
+        "previous_visits": 11,
+        "historical_attendance_rate": 0.917,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "call",
+        "specialty": "therapy",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-27T10:30:00+00:00"
+      },
+      "expected_probability": 0.07201787
+    },
+    {
+      "appointment_id": "APT-014129",
+      "input": {
+        "lead_time_days": 4,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 3,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "call",
+        "specialty": "therapy",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-12-01T06:00:00+00:00"
+      },
+      "expected_probability": 0.1138883
+    },
+    {
+      "appointment_id": "APT-013378",
+      "input": {
+        "lead_time_days": 5,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 2,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "call",
+        "specialty": "dermatology",
+        "branch_id": "BR-ALM-02",
+        "scheduled_start_at": "2026-11-26T09:15:00+00:00"
+      },
+      "expected_probability": 0.26504244
+    },
+    {
+      "appointment_id": "APT-014525",
+      "input": {
+        "lead_time_days": 7,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 3,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "therapy",
+        "branch_id": "BR-ALM-02",
+        "scheduled_start_at": "2026-12-03T08:45:00+00:00"
+      },
+      "expected_probability": 0.28017539
+    },
+    {
+      "appointment_id": "APT-012985",
+      "input": {
+        "lead_time_days": 13,
+        "previous_no_shows": 0,
+        "previous_cancellations": 1,
+        "previous_visits": 5,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "app",
+        "specialty": "dermatology",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-11-24T03:15:00+00:00"
+      },
+      "expected_probability": 0.23705928
+    },
+    {
+      "appointment_id": "APT-013837",
+      "input": {
+        "lead_time_days": 9,
+        "previous_no_shows": 1,
+        "previous_cancellations": 0,
+        "previous_visits": 3,
+        "historical_attendance_rate": 0.75,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "endocrinology",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-30T09:30:00+00:00"
+      },
+      "expected_probability": 0.51188408
+    },
+    {
+      "appointment_id": "APT-013415",
+      "input": {
+        "lead_time_days": 9,
+        "previous_no_shows": 2,
+        "previous_cancellations": 0,
+        "previous_visits": 3,
+        "historical_attendance_rate": 0.6,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "neurology",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-11-26T03:00:00+00:00"
+      },
+      "expected_probability": 0.65926319
+    },
+    {
+      "appointment_id": "APT-013045",
+      "input": {
+        "lead_time_days": 13,
+        "previous_no_shows": 0,
+        "previous_cancellations": 1,
+        "previous_visits": 6,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "therapy",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-25T08:45:00+00:00"
+      },
+      "expected_probability": 0.07467704
+    },
+    {
+      "appointment_id": "APT-013380",
+      "input": {
+        "lead_time_days": 28,
+        "previous_no_shows": 1,
+        "previous_cancellations": 0,
+        "previous_visits": 0,
+        "historical_attendance_rate": 0.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "dermatology",
+        "branch_id": "BR-ALM-02",
+        "scheduled_start_at": "2026-11-26T12:35:00+00:00"
+      },
+      "expected_probability": 0.50758874
+    },
+    {
+      "appointment_id": "APT-014203",
+      "input": {
+        "lead_time_days": 2,
+        "previous_no_shows": 0,
+        "previous_cancellations": 1,
+        "previous_visits": 2,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "cardiology",
+        "branch_id": "BR-SHY-01",
+        "scheduled_start_at": "2026-12-01T13:00:00+00:00"
+      },
+      "expected_probability": 0.21668112
+    },
+    {
+      "appointment_id": "APT-013745",
+      "input": {
+        "lead_time_days": 5,
+        "previous_no_shows": 4,
+        "previous_cancellations": 1,
+        "previous_visits": 1,
+        "historical_attendance_rate": 0.2,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "neurology",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-11-28T04:15:00+00:00"
+      },
+      "expected_probability": 0.71945904
+    },
+    {
+      "appointment_id": "APT-013152",
+      "input": {
+        "lead_time_days": 0,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 5,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "call",
+        "specialty": "pediatrics",
+        "branch_id": "BR-ALM-02",
+        "scheduled_start_at": "2026-11-25T10:35:00+00:00"
+      },
+      "expected_probability": 0.05393713
+    },
+    {
+      "appointment_id": "APT-012843",
+      "input": {
+        "lead_time_days": 13,
+        "previous_no_shows": 1,
+        "previous_cancellations": 0,
+        "previous_visits": 5,
+        "historical_attendance_rate": 0.833,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "app",
+        "specialty": "therapy",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-24T06:05:00+00:00"
+      },
+      "expected_probability": 0.10186582
+    },
+    {
+      "appointment_id": "APT-013461",
+      "input": {
+        "lead_time_days": 6,
+        "previous_no_shows": 3,
+        "previous_cancellations": 0,
+        "previous_visits": 4,
+        "historical_attendance_rate": 0.571,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "call",
+        "specialty": "cardiology",
+        "branch_id": "BR-SHY-01",
+        "scheduled_start_at": "2026-11-26T12:30:00+00:00"
+      },
+      "expected_probability": 0.28110862
+    },
+    {
+      "appointment_id": "APT-012558",
+      "input": {
+        "lead_time_days": 8,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 4,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "therapy",
+        "branch_id": "BR-ALM-02",
+        "scheduled_start_at": "2026-11-21T05:30:00+00:00"
+      },
+      "expected_probability": 0.06208746
+    },
+    {
+      "appointment_id": "APT-013931",
+      "input": {
+        "lead_time_days": 8,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 0,
+        "historical_attendance_rate": null,
+        "is_new_patient": true,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "first_visit",
+        "booking_channel": "call",
+        "specialty": "neurology",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-11-30T03:45:00+00:00"
+      },
+      "expected_probability": 0.11675971
+    },
+    {
+      "appointment_id": "APT-012563",
+      "input": {
+        "lead_time_days": 0,
+        "previous_no_shows": 0,
+        "previous_cancellations": 1,
+        "previous_visits": 3,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "pediatrics",
+        "branch_id": "BR-ALM-02",
+        "scheduled_start_at": "2026-11-21T05:25:00+00:00"
+      },
+      "expected_probability": 0.02312985
+    },
+    {
+      "appointment_id": "APT-012883",
+      "input": {
+        "lead_time_days": 13,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 4,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "endocrinology",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-24T04:00:00+00:00"
+      },
+      "expected_probability": 0.09750363
+    },
+    {
+      "appointment_id": "APT-013808",
+      "input": {
+        "lead_time_days": 4,
+        "previous_no_shows": 2,
+        "previous_cancellations": 0,
+        "previous_visits": 3,
+        "historical_attendance_rate": 0.6,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "call",
+        "specialty": "pediatrics",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-30T04:10:00+00:00"
+      },
+      "expected_probability": 0.24283091
+    },
+    {
+      "appointment_id": "APT-013717",
+      "input": {
+        "lead_time_days": 6,
+        "previous_no_shows": 1,
+        "previous_cancellations": 0,
+        "previous_visits": 2,
+        "historical_attendance_rate": 0.667,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "therapy",
+        "branch_id": "BR-ALM-02",
+        "scheduled_start_at": "2026-11-28T03:15:00+00:00"
+      },
+      "expected_probability": 0.14273219
+    },
+    {
+      "appointment_id": "APT-013319",
+      "input": {
+        "lead_time_days": 3,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 4,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "app",
+        "specialty": "dermatology",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-26T12:40:00+00:00"
+      },
+      "expected_probability": 0.25157193
+    },
+    {
+      "appointment_id": "APT-013068",
+      "input": {
+        "lead_time_days": 2,
+        "previous_no_shows": 1,
+        "previous_cancellations": 0,
+        "previous_visits": 2,
+        "historical_attendance_rate": 0.667,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "pediatrics",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-25T03:35:00+00:00"
+      },
+      "expected_probability": 0.36881047
+    },
+    {
+      "appointment_id": "APT-012565",
+      "input": {
+        "lead_time_days": 0,
+        "previous_no_shows": 1,
+        "previous_cancellations": 1,
+        "previous_visits": 8,
+        "historical_attendance_rate": 0.889,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "pediatrics",
+        "branch_id": "BR-ALM-02",
+        "scheduled_start_at": "2026-11-21T06:30:00+00:00"
+      },
+      "expected_probability": 0.14830711
+    },
+    {
+      "appointment_id": "APT-012543",
+      "input": {
+        "lead_time_days": 0,
+        "previous_no_shows": 0,
+        "previous_cancellations": 2,
+        "previous_visits": 4,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "pediatrics",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-21T04:30:00+00:00"
+      },
+      "expected_probability": 0.03142128
+    },
+    {
+      "appointment_id": "APT-014495",
+      "input": {
+        "lead_time_days": 4,
+        "previous_no_shows": 2,
+        "previous_cancellations": 0,
+        "previous_visits": 2,
+        "historical_attendance_rate": 0.5,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "neurology",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-12-03T04:30:00+00:00"
+      },
+      "expected_probability": 0.27969013
+    },
+    {
+      "appointment_id": "APT-014447",
+      "input": {
+        "lead_time_days": 0,
+        "previous_no_shows": 0,
+        "previous_cancellations": 2,
+        "previous_visits": 7,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "therapy",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-12-03T04:30:00+00:00"
+      },
+      "expected_probability": 0.15470947
+    },
+    {
+      "appointment_id": "APT-013810",
+      "input": {
+        "lead_time_days": 18,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 3,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "pediatrics",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-30T05:05:00+00:00"
+      },
+      "expected_probability": 0.08685421
+    },
+    {
+      "appointment_id": "APT-014982",
+      "input": {
+        "lead_time_days": 4,
+        "previous_no_shows": 2,
+        "previous_cancellations": 0,
+        "previous_visits": 7,
+        "historical_attendance_rate": 0.778,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "app",
+        "specialty": "pediatrics",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-12-07T05:35:00+00:00"
+      },
+      "expected_probability": 0.42657776
+    },
+    {
+      "appointment_id": "APT-014816",
+      "input": {
+        "lead_time_days": 20,
+        "previous_no_shows": 1,
+        "previous_cancellations": 1,
+        "previous_visits": 5,
+        "historical_attendance_rate": 0.833,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "neurology",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-12-04T07:30:00+00:00"
+      },
+      "expected_probability": 0.16194608
+    },
+    {
+      "appointment_id": "APT-014172",
+      "input": {
+        "lead_time_days": 5,
+        "previous_no_shows": 1,
+        "previous_cancellations": 0,
+        "previous_visits": 6,
+        "historical_attendance_rate": 0.857,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "app",
+        "specialty": "endocrinology",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-12-01T09:15:00+00:00"
+      },
+      "expected_probability": 0.19901063
+    },
+    {
+      "appointment_id": "APT-013654",
+      "input": {
+        "lead_time_days": 0,
+        "previous_no_shows": 2,
+        "previous_cancellations": 0,
+        "previous_visits": 1,
+        "historical_attendance_rate": 0.333,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "therapy",
+        "branch_id": "BR-SHY-01",
+        "scheduled_start_at": "2026-11-27T07:30:00+00:00"
+      },
+      "expected_probability": 0.1481519
+    },
+    {
+      "appointment_id": "APT-013232",
+      "input": {
+        "lead_time_days": 10,
+        "previous_no_shows": 1,
+        "previous_cancellations": 0,
+        "previous_visits": 2,
+        "historical_attendance_rate": 0.667,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "app",
+        "specialty": "therapy",
+        "branch_id": "BR-SHY-01",
+        "scheduled_start_at": "2026-11-25T05:45:00+00:00"
+      },
+      "expected_probability": 0.11169634
+    },
+    {
+      "appointment_id": "APT-015108",
+      "input": {
+        "lead_time_days": 13,
+        "previous_no_shows": 2,
+        "previous_cancellations": 1,
+        "previous_visits": 4,
+        "historical_attendance_rate": 0.667,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "neurology",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-12-07T04:30:00+00:00"
+      },
+      "expected_probability": 0.35046395
+    },
+    {
+      "appointment_id": "APT-012378",
+      "input": {
+        "lead_time_days": 0,
+        "previous_no_shows": 1,
+        "previous_cancellations": 2,
+        "previous_visits": 5,
+        "historical_attendance_rate": 0.833,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "neurology",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-20T03:45:00+00:00"
+      },
+      "expected_probability": 0.29220765
+    },
+    {
+      "appointment_id": "APT-013315",
+      "input": {
+        "lead_time_days": 9,
+        "previous_no_shows": 1,
+        "previous_cancellations": 1,
+        "previous_visits": 3,
+        "historical_attendance_rate": 0.75,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "app",
+        "specialty": "dermatology",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-26T10:20:00+00:00"
+      },
+      "expected_probability": 0.1738649
+    },
+    {
+      "appointment_id": "APT-014334",
+      "input": {
+        "lead_time_days": 3,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 2,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "app",
+        "specialty": "neurology",
+        "branch_id": "BR-ALM-02",
+        "scheduled_start_at": "2026-12-02T06:15:00+00:00"
+      },
+      "expected_probability": 0.05507966
+    },
+    {
+      "appointment_id": "APT-012747",
+      "input": {
+        "lead_time_days": 6,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 3,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "app",
+        "specialty": "therapy",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-11-23T09:20:00+00:00"
+      },
+      "expected_probability": 0.161093
+    },
+    {
+      "appointment_id": "APT-014882",
+      "input": {
+        "lead_time_days": 2,
+        "previous_no_shows": 2,
+        "previous_cancellations": 0,
+        "previous_visits": 6,
+        "historical_attendance_rate": 0.75,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "therapy",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-12-05T07:25:00+00:00"
+      },
+      "expected_probability": 0.32969243
+    },
+    {
+      "appointment_id": "APT-013471",
+      "input": {
+        "lead_time_days": 9,
+        "previous_no_shows": 1,
+        "previous_cancellations": 0,
+        "previous_visits": 4,
+        "historical_attendance_rate": 0.8,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "pediatrics",
+        "branch_id": "BR-SHY-01",
+        "scheduled_start_at": "2026-11-26T07:35:00+00:00"
+      },
+      "expected_probability": 0.10343789
+    },
+    {
+      "appointment_id": "APT-014251",
+      "input": {
+        "lead_time_days": 3,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 2,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "cardiology",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-12-02T11:15:00+00:00"
+      },
+      "expected_probability": 0.20148961
+    },
+    {
+      "appointment_id": "APT-014126",
+      "input": {
+        "lead_time_days": 7,
+        "previous_no_shows": 1,
+        "previous_cancellations": 0,
+        "previous_visits": 7,
+        "historical_attendance_rate": 0.875,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "therapy",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-12-01T04:50:00+00:00"
+      },
+      "expected_probability": 0.10923288
+    },
+    {
+      "appointment_id": "APT-014888",
+      "input": {
+        "lead_time_days": 0,
+        "previous_no_shows": 1,
+        "previous_cancellations": 0,
+        "previous_visits": 11,
+        "historical_attendance_rate": 0.917,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "pediatrics",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-12-05T05:10:00+00:00"
+      },
+      "expected_probability": 0.13249896
+    },
+    {
+      "appointment_id": "APT-013305",
+      "input": {
+        "lead_time_days": 13,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 3,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "app",
+        "specialty": "pediatrics",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-26T10:10:00+00:00"
+      },
+      "expected_probability": 0.08794104
+    },
+    {
+      "appointment_id": "APT-014018",
+      "input": {
+        "lead_time_days": 6,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 8,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "call",
+        "specialty": "therapy",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-12-01T04:35:00+00:00"
+      },
+      "expected_probability": 0.04324101
+    },
+    {
+      "appointment_id": "APT-013683",
+      "input": {
+        "lead_time_days": 4,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 2,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "call",
+        "specialty": "pediatrics",
+        "branch_id": "BR-SHY-01",
+        "scheduled_start_at": "2026-11-27T06:05:00+00:00"
+      },
+      "expected_probability": 0.03632462
+    },
+    {
+      "appointment_id": "APT-013738",
+      "input": {
+        "lead_time_days": 14,
+        "previous_no_shows": 2,
+        "previous_cancellations": 1,
+        "previous_visits": 6,
+        "historical_attendance_rate": 0.75,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "app",
+        "specialty": "neurology",
+        "branch_id": "BR-ALM-02",
+        "scheduled_start_at": "2026-11-28T04:45:00+00:00"
+      },
+      "expected_probability": 0.22909498
+    },
+    {
+      "appointment_id": "APT-013492",
+      "input": {
+        "lead_time_days": 1,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 5,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "call",
+        "specialty": "therapy",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-27T09:45:00+00:00"
+      },
+      "expected_probability": 0.0283815
+    },
+    {
+      "appointment_id": "APT-014019",
+      "input": {
+        "lead_time_days": 6,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 5,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "app",
+        "specialty": "therapy",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-12-01T05:10:00+00:00"
+      },
+      "expected_probability": 0.12983596
+    },
+    {
+      "appointment_id": "APT-014595",
+      "input": {
+        "lead_time_days": 7,
+        "previous_no_shows": 0,
+        "previous_cancellations": 1,
+        "previous_visits": 11,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "call",
+        "specialty": "pediatrics",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-12-03T08:20:00+00:00"
+      },
+      "expected_probability": 0.09846765
+    },
+    {
+      "appointment_id": "APT-012685",
+      "input": {
+        "lead_time_days": 3,
+        "previous_no_shows": 4,
+        "previous_cancellations": 0,
+        "previous_visits": 6,
+        "historical_attendance_rate": 0.6,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "call",
+        "specialty": "therapy",
+        "branch_id": "BR-ALM-02",
+        "scheduled_start_at": "2026-11-23T07:50:00+00:00"
+      },
+      "expected_probability": 0.21634447
+    },
+    {
+      "appointment_id": "APT-014605",
+      "input": {
+        "lead_time_days": 22,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 2,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "pediatrics",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-12-03T13:15:00+00:00"
+      },
+      "expected_probability": 0.08131136
+    },
+    {
+      "appointment_id": "APT-013160",
+      "input": {
+        "lead_time_days": 0,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 12,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "dermatology",
+        "branch_id": "BR-ALM-02",
+        "scheduled_start_at": "2026-11-25T12:55:00+00:00"
+      },
+      "expected_probability": 0.11624493
+    },
+    {
+      "appointment_id": "APT-014072",
+      "input": {
+        "lead_time_days": 17,
+        "previous_no_shows": 0,
+        "previous_cancellations": 4,
+        "previous_visits": 5,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "therapy",
+        "branch_id": "BR-ALM-02",
+        "scheduled_start_at": "2026-12-01T05:25:00+00:00"
+      },
+      "expected_probability": 0.10121783
+    },
+    {
+      "appointment_id": "APT-013329",
+      "input": {
+        "lead_time_days": 0,
+        "previous_no_shows": 0,
+        "previous_cancellations": 1,
+        "previous_visits": 3,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "call",
+        "specialty": "endocrinology",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-26T10:45:00+00:00"
+      },
+      "expected_probability": 0.0403949
+    },
+    {
+      "appointment_id": "APT-013959",
+      "input": {
+        "lead_time_days": 10,
+        "previous_no_shows": 0,
+        "previous_cancellations": 1,
+        "previous_visits": 3,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "therapy",
+        "branch_id": "BR-SHY-01",
+        "scheduled_start_at": "2026-11-30T09:55:00+00:00"
+      },
+      "expected_probability": 0.10487159
+    },
+    {
+      "appointment_id": "APT-012996",
+      "input": {
+        "lead_time_days": 45,
+        "previous_no_shows": 1,
+        "previous_cancellations": 0,
+        "previous_visits": 0,
+        "historical_attendance_rate": 0.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "endocrinology",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-11-24T12:30:00+00:00"
+      },
+      "expected_probability": 0.20080444
+    },
+    {
+      "appointment_id": "APT-012886",
+      "input": {
+        "lead_time_days": 0,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 1,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "call",
+        "specialty": "endocrinology",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-24T06:45:00+00:00"
+      },
+      "expected_probability": 0.17021999
+    },
+    {
+      "appointment_id": "APT-014706",
+      "input": {
+        "lead_time_days": 5,
+        "previous_no_shows": 4,
+        "previous_cancellations": 0,
+        "previous_visits": 2,
+        "historical_attendance_rate": 0.333,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "app",
+        "specialty": "neurology",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-12-04T05:45:00+00:00"
+      },
+      "expected_probability": 0.32491681
+    },
+    {
+      "appointment_id": "APT-013410",
+      "input": {
+        "lead_time_days": 0,
+        "previous_no_shows": 1,
+        "previous_cancellations": 0,
+        "previous_visits": 6,
+        "historical_attendance_rate": 0.857,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "pediatrics",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-11-26T11:00:00+00:00"
+      },
+      "expected_probability": 0.13266241
+    },
+    {
+      "appointment_id": "APT-014052",
+      "input": {
+        "lead_time_days": 2,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 4,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "neurology",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-12-01T05:15:00+00:00"
+      },
+      "expected_probability": 0.03616638
+    },
+    {
+      "appointment_id": "APT-012493",
+      "input": {
+        "lead_time_days": 10,
+        "previous_no_shows": 0,
+        "previous_cancellations": 1,
+        "previous_visits": 3,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "app",
+        "specialty": "therapy",
+        "branch_id": "BR-SHY-01",
+        "scheduled_start_at": "2026-11-20T05:15:00+00:00"
+      },
+      "expected_probability": 0.18306936
+    },
+    {
+      "appointment_id": "APT-014949",
+      "input": {
+        "lead_time_days": 5,
+        "previous_no_shows": 2,
+        "previous_cancellations": 0,
+        "previous_visits": 1,
+        "historical_attendance_rate": 0.333,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "app",
+        "specialty": "pediatrics",
+        "branch_id": "BR-SHY-01",
+        "scheduled_start_at": "2026-12-05T09:25:00+00:00"
+      },
+      "expected_probability": 0.34661183
+    },
+    {
+      "appointment_id": "APT-013180",
+      "input": {
+        "lead_time_days": 0,
+        "previous_no_shows": 0,
+        "previous_cancellations": 1,
+        "previous_visits": 2,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "pediatrics",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-11-25T09:05:00+00:00"
+      },
+      "expected_probability": 0.07208595
+    },
+    {
+      "appointment_id": "APT-014303",
+      "input": {
+        "lead_time_days": 3,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 7,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "therapy",
+        "branch_id": "BR-ALM-02",
+        "scheduled_start_at": "2026-12-02T03:45:00+00:00"
+      },
+      "expected_probability": 0.03076614
+    },
+    {
+      "appointment_id": "APT-014602",
+      "input": {
+        "lead_time_days": 1,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 3,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "call",
+        "specialty": "pediatrics",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-12-03T11:15:00+00:00"
+      },
+      "expected_probability": 0.12403693
+    },
+    {
+      "appointment_id": "APT-014351",
+      "input": {
+        "lead_time_days": 24,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 2,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "therapy",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-12-02T08:20:00+00:00"
+      },
+      "expected_probability": 0.23838417
+    },
+    {
+      "appointment_id": "APT-012731",
+      "input": {
+        "lead_time_days": 14,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 6,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "dermatology",
+        "branch_id": "BR-ALM-02",
+        "scheduled_start_at": "2026-11-23T08:30:00+00:00"
+      },
+      "expected_probability": 0.24651365
+    },
+    {
+      "appointment_id": "APT-014360",
+      "input": {
+        "lead_time_days": 0,
+        "previous_no_shows": 2,
+        "previous_cancellations": 2,
+        "previous_visits": 2,
+        "historical_attendance_rate": 0.5,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "cardiology",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-12-02T05:30:00+00:00"
+      },
+      "expected_probability": 0.13614449
+    },
+    {
+      "appointment_id": "APT-013896",
+      "input": {
+        "lead_time_days": 7,
+        "previous_no_shows": 0,
+        "previous_cancellations": 1,
+        "previous_visits": 5,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "call",
+        "specialty": "therapy",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-11-30T04:00:00+00:00"
+      },
+      "expected_probability": 0.06213292
+    },
+    {
+      "appointment_id": "APT-014142",
+      "input": {
+        "lead_time_days": 0,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 2,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "cardiology",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-12-01T06:15:00+00:00"
+      },
+      "expected_probability": 0.13266021
+    },
+    {
+      "appointment_id": "APT-013488",
+      "input": {
+        "lead_time_days": 0,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 1,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "call",
+        "specialty": "therapy",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-27T07:00:00+00:00"
+      },
+      "expected_probability": 0.03462454
+    },
+    {
+      "appointment_id": "APT-012863",
+      "input": {
+        "lead_time_days": 11,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 1,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "app",
+        "specialty": "pediatrics",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-24T08:30:00+00:00"
+      },
+      "expected_probability": 0.06236152
+    },
+    {
+      "appointment_id": "APT-014051",
+      "input": {
+        "lead_time_days": 16,
+        "previous_no_shows": 1,
+        "previous_cancellations": 1,
+        "previous_visits": 3,
+        "historical_attendance_rate": 0.75,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "neurology",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-12-01T04:30:00+00:00"
+      },
+      "expected_probability": 0.478139
+    },
+    {
+      "appointment_id": "APT-014391",
+      "input": {
+        "lead_time_days": 2,
+        "previous_no_shows": 0,
+        "previous_cancellations": 2,
+        "previous_visits": 6,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "app",
+        "specialty": "endocrinology",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-12-02T09:30:00+00:00"
+      },
+      "expected_probability": 0.13105725
+    },
+    {
+      "appointment_id": "APT-014946",
+      "input": {
+        "lead_time_days": 3,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 4,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "pediatrics",
+        "branch_id": "BR-SHY-01",
+        "scheduled_start_at": "2026-12-05T06:00:00+00:00"
+      },
+      "expected_probability": 0.07232092
+    },
+    {
+      "appointment_id": "APT-013426",
+      "input": {
+        "lead_time_days": 1,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 4,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "call",
+        "specialty": "dermatology",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-11-26T06:10:00+00:00"
+      },
+      "expected_probability": 0.040269
+    },
+    {
+      "appointment_id": "APT-012597",
+      "input": {
+        "lead_time_days": 0,
+        "previous_no_shows": 0,
+        "previous_cancellations": 1,
+        "previous_visits": 6,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "pediatrics",
+        "branch_id": "BR-SHY-01",
+        "scheduled_start_at": "2026-11-21T03:35:00+00:00"
+      },
+      "expected_probability": 0.02038969
+    },
+    {
+      "appointment_id": "APT-012626",
+      "input": {
+        "lead_time_days": 2,
+        "previous_no_shows": 1,
+        "previous_cancellations": 0,
+        "previous_visits": 7,
+        "historical_attendance_rate": 0.875,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "therapy",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-23T03:45:00+00:00"
+      },
+      "expected_probability": 0.27761731
+    },
+    {
+      "appointment_id": "APT-014680",
+      "input": {
+        "lead_time_days": 3,
+        "previous_no_shows": 1,
+        "previous_cancellations": 0,
+        "previous_visits": 0,
+        "historical_attendance_rate": 0.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "therapy",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-12-04T08:10:00+00:00"
+      },
+      "expected_probability": 0.20357388
+    },
+    {
+      "appointment_id": "APT-012459",
+      "input": {
+        "lead_time_days": 4,
+        "previous_no_shows": 0,
+        "previous_cancellations": 1,
+        "previous_visits": 2,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "therapy",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-11-20T06:40:00+00:00"
+      },
+      "expected_probability": 0.07465255
+    },
+    {
+      "appointment_id": "APT-014238",
+      "input": {
+        "lead_time_days": 8,
+        "previous_no_shows": 0,
+        "previous_cancellations": 2,
+        "previous_visits": 7,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "call",
+        "specialty": "therapy",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-12-02T03:00:00+00:00"
+      },
+      "expected_probability": 0.06412506
+    },
+    {
+      "appointment_id": "APT-012752",
+      "input": {
+        "lead_time_days": 3,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 8,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "cardiology",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-11-23T04:30:00+00:00"
+      },
+      "expected_probability": 0.17665811
+    },
+    {
+      "appointment_id": "APT-014355",
+      "input": {
+        "lead_time_days": 4,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 5,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "call",
+        "specialty": "therapy",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-12-02T10:15:00+00:00"
+      },
+      "expected_probability": 0.03236049
+    },
+    {
+      "appointment_id": "APT-014067",
+      "input": {
+        "lead_time_days": 6,
+        "previous_no_shows": 1,
+        "previous_cancellations": 0,
+        "previous_visits": 6,
+        "historical_attendance_rate": 0.857,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "app",
+        "specialty": "endocrinology",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-12-01T10:30:00+00:00"
+      },
+      "expected_probability": 0.22433003
+    },
+    {
+      "appointment_id": "APT-014566",
+      "input": {
+        "lead_time_days": 8,
+        "previous_no_shows": 1,
+        "previous_cancellations": 1,
+        "previous_visits": 1,
+        "historical_attendance_rate": 0.5,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "neurology",
+        "branch_id": "BR-ALM-02",
+        "scheduled_start_at": "2026-12-03T04:45:00+00:00"
+      },
+      "expected_probability": 0.31886448
+    },
+    {
+      "appointment_id": "APT-013611",
+      "input": {
+        "lead_time_days": 4,
+        "previous_no_shows": 3,
+        "previous_cancellations": 0,
+        "previous_visits": 4,
+        "historical_attendance_rate": 0.571,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "call",
+        "specialty": "therapy",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-11-27T10:55:00+00:00"
+      },
+      "expected_probability": 0.21318737
+    },
+    {
+      "appointment_id": "APT-014249",
+      "input": {
+        "lead_time_days": 16,
+        "previous_no_shows": 0,
+        "previous_cancellations": 1,
+        "previous_visits": 6,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "cardiology",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-12-02T09:15:00+00:00"
+      },
+      "expected_probability": 0.08766172
+    },
+    {
+      "appointment_id": "APT-013523",
+      "input": {
+        "lead_time_days": 7,
+        "previous_no_shows": 0,
+        "previous_cancellations": 1,
+        "previous_visits": 4,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "pediatrics",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-27T10:20:00+00:00"
+      },
+      "expected_probability": 0.06329956
+    },
+    {
+      "appointment_id": "APT-014363",
+      "input": {
+        "lead_time_days": 2,
+        "previous_no_shows": 0,
+        "previous_cancellations": 1,
+        "previous_visits": 1,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "pediatrics",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-12-02T08:30:00+00:00"
+      },
+      "expected_probability": 0.16132207
+    },
+    {
+      "appointment_id": "APT-013639",
+      "input": {
+        "lead_time_days": 7,
+        "previous_no_shows": 3,
+        "previous_cancellations": 0,
+        "previous_visits": 4,
+        "historical_attendance_rate": 0.571,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "call",
+        "specialty": "dermatology",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-11-27T05:50:00+00:00"
+      },
+      "expected_probability": 0.29401909
+    },
+    {
+      "appointment_id": "APT-012916",
+      "input": {
+        "lead_time_days": 3,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 4,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "cardiology",
+        "branch_id": "BR-ALM-02",
+        "scheduled_start_at": "2026-11-24T09:15:00+00:00"
+      },
+      "expected_probability": 0.16467738
+    },
+    {
+      "appointment_id": "APT-014718",
+      "input": {
+        "lead_time_days": 1,
+        "previous_no_shows": 1,
+        "previous_cancellations": 0,
+        "previous_visits": 4,
+        "historical_attendance_rate": 0.8,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "endocrinology",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-12-04T05:30:00+00:00"
+      },
+      "expected_probability": 0.05700894
+    },
+    {
+      "appointment_id": "APT-012553",
+      "input": {
+        "lead_time_days": 0,
+        "previous_no_shows": 2,
+        "previous_cancellations": 1,
+        "previous_visits": 9,
+        "historical_attendance_rate": 0.818,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "neurology",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-21T03:00:00+00:00"
+      },
+      "expected_probability": 0.37653998
+    },
+    {
+      "appointment_id": "APT-013368",
+      "input": {
+        "lead_time_days": 0,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 6,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "pediatrics",
+        "branch_id": "BR-ALM-02",
+        "scheduled_start_at": "2026-11-26T09:25:00+00:00"
+      },
+      "expected_probability": 0.07445979
+    },
+    {
+      "appointment_id": "APT-014894",
+      "input": {
+        "lead_time_days": 7,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 2,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "pediatrics",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-12-05T07:35:00+00:00"
+      },
+      "expected_probability": 0.16847391
+    },
+    {
+      "appointment_id": "APT-013805",
+      "input": {
+        "lead_time_days": 0,
+        "previous_no_shows": 2,
+        "previous_cancellations": 0,
+        "previous_visits": 4,
+        "historical_attendance_rate": 0.667,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "pediatrics",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-30T03:00:00+00:00"
+      },
+      "expected_probability": 0.34469745
+    },
+    {
+      "appointment_id": "APT-013396",
+      "input": {
+        "lead_time_days": 9,
+        "previous_no_shows": 0,
+        "previous_cancellations": 2,
+        "previous_visits": 6,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "app",
+        "specialty": "therapy",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-11-26T11:20:00+00:00"
+      },
+      "expected_probability": 0.0635848
+    },
+    {
+      "appointment_id": "APT-014502",
+      "input": {
+        "lead_time_days": 0,
+        "previous_no_shows": 1,
+        "previous_cancellations": 1,
+        "previous_visits": 7,
+        "historical_attendance_rate": 0.875,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "dermatology",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-12-03T11:00:00+00:00"
+      },
+      "expected_probability": 0.25995608
+    },
+    {
+      "appointment_id": "APT-014656",
+      "input": {
+        "lead_time_days": 6,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 8,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "app",
+        "specialty": "pediatrics",
+        "branch_id": "BR-SHY-01",
+        "scheduled_start_at": "2026-12-03T04:00:00+00:00"
+      },
+      "expected_probability": 0.11100256
+    },
+    {
+      "appointment_id": "APT-014925",
+      "input": {
+        "lead_time_days": 4,
+        "previous_no_shows": 1,
+        "previous_cancellations": 0,
+        "previous_visits": 2,
+        "historical_attendance_rate": 0.667,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "cardiology",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-12-05T05:30:00+00:00"
+      },
+      "expected_probability": 0.12150391
+    },
+    {
+      "appointment_id": "APT-013511",
+      "input": {
+        "lead_time_days": 3,
+        "previous_no_shows": 3,
+        "previous_cancellations": 0,
+        "previous_visits": 1,
+        "historical_attendance_rate": 0.25,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "pediatrics",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-27T04:25:00+00:00"
+      },
+      "expected_probability": 0.2322403
+    },
+    {
+      "appointment_id": "APT-014261",
+      "input": {
+        "lead_time_days": 13,
+        "previous_no_shows": 1,
+        "previous_cancellations": 0,
+        "previous_visits": 1,
+        "historical_attendance_rate": 0.5,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "app",
+        "specialty": "pediatrics",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-12-02T07:10:00+00:00"
+      },
+      "expected_probability": 0.1085311
+    },
+    {
+      "appointment_id": "APT-012475",
+      "input": {
+        "lead_time_days": 9,
+        "previous_no_shows": 2,
+        "previous_cancellations": 1,
+        "previous_visits": 5,
+        "historical_attendance_rate": 0.714,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "pediatrics",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-11-20T09:50:00+00:00"
+      },
+      "expected_probability": 0.52563803
+    },
+    {
+      "appointment_id": "APT-013950",
+      "input": {
+        "lead_time_days": 13,
+        "previous_no_shows": 0,
+        "previous_cancellations": 1,
+        "previous_visits": 4,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "app",
+        "specialty": "therapy",
+        "branch_id": "BR-SHY-01",
+        "scheduled_start_at": "2026-11-30T04:00:00+00:00"
+      },
+      "expected_probability": 0.23954071
+    },
+    {
+      "appointment_id": "APT-012686",
+      "input": {
+        "lead_time_days": 5,
+        "previous_no_shows": 0,
+        "previous_cancellations": 1,
+        "previous_visits": 6,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "therapy",
+        "branch_id": "BR-ALM-02",
+        "scheduled_start_at": "2026-11-23T08:20:00+00:00"
+      },
+      "expected_probability": 0.27314628
+    },
+    {
+      "appointment_id": "APT-012691",
+      "input": {
+        "lead_time_days": 0,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 4,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "call",
+        "specialty": "therapy",
+        "branch_id": "BR-ALM-02",
+        "scheduled_start_at": "2026-11-23T10:35:00+00:00"
+      },
+      "expected_probability": 0.04877283
+    },
+    {
+      "appointment_id": "APT-013377",
+      "input": {
+        "lead_time_days": 4,
+        "previous_no_shows": 1,
+        "previous_cancellations": 0,
+        "previous_visits": 6,
+        "historical_attendance_rate": 0.857,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "dermatology",
+        "branch_id": "BR-ALM-02",
+        "scheduled_start_at": "2026-11-26T08:55:00+00:00"
+      },
+      "expected_probability": 0.11951447
+    },
+    {
+      "appointment_id": "APT-013316",
+      "input": {
+        "lead_time_days": 8,
+        "previous_no_shows": 1,
+        "previous_cancellations": 0,
+        "previous_visits": 6,
+        "historical_attendance_rate": 0.857,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "call",
+        "specialty": "dermatology",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-26T10:40:00+00:00"
+      },
+      "expected_probability": 0.25497253
+    },
+    {
+      "appointment_id": "APT-012671",
+      "input": {
+        "lead_time_days": 15,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 3,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "endocrinology",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-23T04:45:00+00:00"
+      },
+      "expected_probability": 0.3090476
+    },
+    {
+      "appointment_id": "APT-014222",
+      "input": {
+        "lead_time_days": 2,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 2,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "dermatology",
+        "branch_id": "BR-SHY-01",
+        "scheduled_start_at": "2026-12-01T07:15:00+00:00"
+      },
+      "expected_probability": 0.04901402
+    },
+    {
+      "appointment_id": "APT-014099",
+      "input": {
+        "lead_time_days": 5,
+        "previous_no_shows": 0,
+        "previous_cancellations": 1,
+        "previous_visits": 2,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "app",
+        "specialty": "pediatrics",
+        "branch_id": "BR-ALM-02",
+        "scheduled_start_at": "2026-12-01T03:35:00+00:00"
+      },
+      "expected_probability": 0.17226437
+    },
+    {
+      "appointment_id": "APT-013189",
+      "input": {
+        "lead_time_days": 8,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 3,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "pediatrics",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-11-25T12:50:00+00:00"
+      },
+      "expected_probability": 0.05558555
+    },
+    {
+      "appointment_id": "APT-013992",
+      "input": {
+        "lead_time_days": 2,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 3,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "pediatrics",
+        "branch_id": "BR-SHY-01",
+        "scheduled_start_at": "2026-11-30T09:35:00+00:00"
+      },
+      "expected_probability": 0.05235267
+    },
+    {
+      "appointment_id": "APT-014184",
+      "input": {
+        "lead_time_days": 8,
+        "previous_no_shows": 1,
+        "previous_cancellations": 1,
+        "previous_visits": 2,
+        "historical_attendance_rate": 0.667,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "therapy",
+        "branch_id": "BR-SHY-01",
+        "scheduled_start_at": "2026-12-01T09:25:00+00:00"
+      },
+      "expected_probability": 0.16248624
+    },
+    {
+      "appointment_id": "APT-013057",
+      "input": {
+        "lead_time_days": 17,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 4,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "therapy",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-25T06:50:00+00:00"
+      },
+      "expected_probability": 0.07950537
+    },
+    {
+      "appointment_id": "APT-014307",
+      "input": {
+        "lead_time_days": 12,
+        "previous_no_shows": 1,
+        "previous_cancellations": 0,
+        "previous_visits": 1,
+        "historical_attendance_rate": 0.5,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "therapy",
+        "branch_id": "BR-ALM-02",
+        "scheduled_start_at": "2026-12-02T06:05:00+00:00"
+      },
+      "expected_probability": 0.35829476
+    },
+    {
+      "appointment_id": "APT-013308",
+      "input": {
+        "lead_time_days": 0,
+        "previous_no_shows": 0,
+        "previous_cancellations": 1,
+        "previous_visits": 2,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "neurology",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-26T04:45:00+00:00"
+      },
+      "expected_probability": 0.20132298
+    },
+    {
+      "appointment_id": "APT-014412",
+      "input": {
+        "lead_time_days": 1,
+        "previous_no_shows": 3,
+        "previous_cancellations": 0,
+        "previous_visits": 1,
+        "historical_attendance_rate": 0.25,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "therapy",
+        "branch_id": "BR-SHY-01",
+        "scheduled_start_at": "2026-12-02T04:05:00+00:00"
+      },
+      "expected_probability": 0.59887412
+    },
+    {
+      "appointment_id": "APT-013373",
+      "input": {
+        "lead_time_days": 1,
+        "previous_no_shows": 0,
+        "previous_cancellations": 1,
+        "previous_visits": 3,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "neurology",
+        "branch_id": "BR-ALM-02",
+        "scheduled_start_at": "2026-11-26T06:30:00+00:00"
+      },
+      "expected_probability": 0.18055887
+    },
+    {
+      "appointment_id": "APT-014518",
+      "input": {
+        "lead_time_days": 1,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 3,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": false,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "therapy",
+        "branch_id": "BR-ALM-02",
+        "scheduled_start_at": "2026-12-03T04:40:00+00:00"
+      },
+      "expected_probability": 0.15915493
+    },
+    {
+      "appointment_id": "APT-012669",
+      "input": {
+        "lead_time_days": 11,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 6,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "app",
+        "specialty": "dermatology",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-23T13:25:00+00:00"
+      },
+      "expected_probability": 0.07808239
+    },
+    {
+      "appointment_id": "APT-014655",
+      "input": {
+        "lead_time_days": 9,
+        "previous_no_shows": 3,
+        "previous_cancellations": 2,
+        "previous_visits": 5,
+        "historical_attendance_rate": 0.625,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "pediatrics",
+        "branch_id": "BR-SHY-01",
+        "scheduled_start_at": "2026-12-03T03:45:00+00:00"
+      },
+      "expected_probability": 0.41274578
+    },
+    {
+      "appointment_id": "APT-012471",
+      "input": {
+        "lead_time_days": 8,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 4,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "app",
+        "specialty": "cardiology",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-11-20T06:00:00+00:00"
+      },
+      "expected_probability": 0.14591418
+    },
+    {
+      "appointment_id": "APT-013924",
+      "input": {
+        "lead_time_days": 14,
+        "previous_no_shows": 0,
+        "previous_cancellations": 1,
+        "previous_visits": 2,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "app",
+        "specialty": "pediatrics",
+        "branch_id": "BR-AST-01",
+        "scheduled_start_at": "2026-11-30T10:55:00+00:00"
+      },
+      "expected_probability": 0.07598703
+    },
+    {
+      "appointment_id": "APT-014778",
+      "input": {
+        "lead_time_days": 2,
+        "previous_no_shows": 0,
+        "previous_cancellations": 0,
+        "previous_visits": 6,
+        "historical_attendance_rate": 1.0,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "confirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "reception",
+        "specialty": "dermatology",
+        "branch_id": "BR-ALM-02",
+        "scheduled_start_at": "2026-12-04T10:10:00+00:00"
+      },
+      "expected_probability": 0.03262009
+    },
+    {
+      "appointment_id": "APT-012656",
+      "input": {
+        "lead_time_days": 5,
+        "previous_no_shows": 1,
+        "previous_cancellations": 0,
+        "previous_visits": 7,
+        "historical_attendance_rate": 0.875,
+        "is_new_patient": false,
+        "reminder_sent": true,
+        "confirmation_status": "unconfirmed",
+        "appointment_type": "follow_up",
+        "booking_channel": "web",
+        "specialty": "neurology",
+        "branch_id": "BR-ALM-01",
+        "scheduled_start_at": "2026-11-23T05:15:00+00:00"
+      },
+      "expected_probability": 0.30702574
+    }
+  ]
+}

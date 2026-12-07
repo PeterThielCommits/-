@@ -1,0 +1,25 @@
+doctor_id,branch_id,specialty,display_name_ru,display_name_kz,room_id,shift_template,active
+DOC-ALM1-01,BR-ALM-01,therapy,Врач 01 · Терапия,Дәрігер 01 · Терапия,RM-ALM1-01,day,true
+DOC-ALM1-02,BR-ALM-01,therapy,Врач 02 · Терапия,Дәрігер 02 · Терапия,RM-ALM1-02,morning,true
+DOC-ALM1-03,BR-ALM-01,cardiology,Врач 03 · Кардиология,Дәрігер 03 · Кардиология,RM-ALM1-02,evening,true
+DOC-ALM1-04,BR-ALM-01,pediatrics,Врач 04 · Педиатрия,Дәрігер 04 · Педиатрия,RM-ALM1-03,full,true
+DOC-ALM1-05,BR-ALM-01,neurology,Врач 05 · Неврология,Дәрігер 05 · Неврология,RM-ALM1-04,morning,true
+DOC-ALM1-06,BR-ALM-01,dermatology,Врач 06 · Дерматология,Дәрігер 06 · Дерматология,RM-ALM1-04,evening,true
+DOC-ALM1-07,BR-ALM-01,endocrinology,Врач 07 · Эндокринология,Дәрігер 07 · Эндокринология,RM-ALM1-05,day,true
+DOC-ALM2-01,BR-ALM-02,therapy,Врач 01 · Терапия,Дәрігер 01 · Терапия,RM-ALM2-01,day,true
+DOC-ALM2-02,BR-ALM-02,therapy,Врач 02 · Терапия,Дәрігер 02 · Терапия,RM-ALM2-02,morning,true
+DOC-ALM2-03,BR-ALM-02,cardiology,Врач 03 · Кардиология,Дәрігер 03 · Кардиология,RM-ALM2-02,evening,true
+DOC-ALM2-04,BR-ALM-02,pediatrics,Врач 04 · Педиатрия,Дәрігер 04 · Педиатрия,RM-ALM2-03,full,true
+DOC-ALM2-05,BR-ALM-02,neurology,Врач 05 · Неврология,Дәрігер 05 · Неврология,RM-ALM2-04,morning,true
+DOC-ALM2-06,BR-ALM-02,dermatology,Врач 06 · Дерматология,Дәрігер 06 · Дерматология,RM-ALM2-04,evening,true
+DOC-AST1-01,BR-AST-01,therapy,Врач 01 · Терапия,Дәрігер 01 · Терапия,RM-AST1-01,day,true
+DOC-AST1-02,BR-AST-01,cardiology,Врач 02 · Кардиология,Дәрігер 02 · Кардиология,RM-AST1-02,morning,true
+DOC-AST1-03,BR-AST-01,pediatrics,Врач 03 · Педиатрия,Дәрігер 03 · Педиатрия,RM-AST1-02,evening,true
+DOC-AST1-04,BR-AST-01,neurology,Врач 04 · Неврология,Дәрігер 04 · Неврология,RM-AST1-03,full,true
+DOC-AST1-05,BR-AST-01,dermatology,Врач 05 · Дерматология,Дәрігер 05 · Дерматология,RM-AST1-04,morning,true
+DOC-AST1-06,BR-AST-01,endocrinology,Врач 06 · Эндокринология,Дәрігер 06 · Эндокринология,RM-AST1-04,evening,true
+DOC-SHY1-01,BR-SHY-01,therapy,Врач 01 · Терапия,Дәрігер 01 · Терапия,RM-SHY1-01,day,true
+DOC-SHY1-02,BR-SHY-01,therapy,Врач 02 · Терапия,Дәрігер 02 · Терапия,RM-SHY1-02,morning,true
+DOC-SHY1-03,BR-SHY-01,cardiology,Врач 03 · Кардиология,Дәрігер 03 · Кардиология,RM-SHY1-02,evening,true
+DOC-SHY1-04,BR-SHY-01,pediatrics,Врач 04 · Педиатрия,Дәрігер 04 · Педиатрия,RM-SHY1-03,full,true
+DOC-SHY1-05,BR-SHY-01,dermatology,Врач 05 · Дерматология,Дәрігер 05 · Дерматология,RM-SHY1-04,morning,true

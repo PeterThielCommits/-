@@ -1,0 +1,7 @@
+specialty,name_ru,name_kz,default_duration_minutes,active
+therapy,Терапия,Терапия,30,true
+cardiology,Кардиология,Кардиология,30,true
+pediatrics,Педиатрия,Педиатрия,20,true
+neurology,Неврология,Неврология,45,true
+dermatology,Дерматология,Дерматология,20,true
+endocrinology,Эндокринология,Эндокринология,30,true

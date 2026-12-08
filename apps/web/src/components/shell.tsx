@@ -5,6 +5,8 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useApp } from './providers';
 import { Badge, Button, cn } from './ui';
+import { CommandPalette } from './command-palette';
+import { DemoTour } from './demo-tour';
 import { formatDateRu, formatTime } from '@/lib/time';
 import { ROLE_LABELS } from '@/core/config';
 
@@ -76,6 +78,19 @@ const NAV: NavItem[] = [
     ),
   },
   {
+    href: '/simulator',
+    key: 'nav.simulator',
+    label: 'Сценарии недели',
+    group: 'decisions',
+    icon: icon(
+      <>
+        <path d="M4 19V5M4 19h16" />
+        <path d="M8 15l3-4 3 2 4-6" />
+        <circle cx="18" cy="7" r="1.6" />
+      </>,
+    ),
+  },
+  {
     href: '/recommendations',
     key: 'nav.recommendations',
     label: 'Рекомендации',
@@ -107,6 +122,18 @@ const NAV: NavItem[] = [
       <>
         <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z" />
         <path d="M9 12l2 2 4-4" />
+      </>,
+    ),
+  },
+  {
+    href: '/report',
+    key: 'nav.report',
+    label: 'Отчёт недели',
+    group: 'governance',
+    icon: icon(
+      <>
+        <path d="M6 3h9l4 4v14H6z" />
+        <path d="M9 12h7M9 16h5M9 8h4" />
       </>,
     ),
   },
@@ -145,6 +172,30 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { meta, filters, role, setRole, lang, setLang, toasts, dismissToast, mlEnabled } = useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+
+  // ⌘K / Ctrl+K — командная палитра; «/» — быстрый поиск, когда фокус не в поле ввода.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const typing =
+        target?.tagName === 'INPUT' ||
+        target?.tagName === 'TEXTAREA' ||
+        target?.tagName === 'SELECT' ||
+        target?.isContentEditable;
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setPaletteOpen((value) => !value);
+        return;
+      }
+      if (event.key === '/' && !typing && !paletteOpen) {
+        event.preventDefault();
+        setPaletteOpen(true);
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [paletteOpen]);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -154,6 +205,9 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen">
+      <a href="#main" className="skip-link">
+        Перейти к содержимому
+      </a>
       {/* ---------------------------------------------------------------- sidebar */}
       <aside
         className={cn(
@@ -274,6 +328,23 @@ export function AppShell({ children }: { children: ReactNode }) {
                 {filters.specialty ? ` · ${meta?.specialties.find((s) => s.code === filters.specialty)?.name ?? filters.specialty}` : ''}
               </span>
 
+              <button
+                type="button"
+                onClick={() => setPaletteOpen(true)}
+                className="flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2 py-1.5 text-[11px] font-medium text-ink-soft hover:bg-slate-50"
+                aria-haspopup="dialog"
+                title="Поиск по платформе (⌘K)"
+              >
+                <svg className="h-3.5 w-3.5 text-ink-faint" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-3.5-3.5" strokeLinecap="round" />
+                </svg>
+                <span className="hidden sm:inline">Поиск</span>
+                <kbd className="hidden rounded border border-line bg-slate-50 px-1 text-[10px] text-ink-faint md:inline">⌘K</kbd>
+              </button>
+
+              <DemoTour />
+
               <label className="sr-only" htmlFor="role-select">
                 Роль
               </label>
@@ -311,7 +382,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1440px] flex-1 px-3 py-4 sm:px-5 sm:py-6">{children}</main>
+        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[1440px] flex-1 px-3 py-4 focus:outline-none sm:px-5 sm:py-6">
+          {children}
+        </main>
 
         <footer className="mx-auto w-full max-w-[1440px] px-3 pb-6 pt-2 sm:px-5">
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-[10px] text-ink-faint">
@@ -327,7 +400,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
 
       {/* ---------------------------------------------------------------- toasts */}
-      <div className="pointer-events-none fixed bottom-4 right-4 z-50 flex w-[min(92vw,380px)] flex-col gap-2">
+      <div
+        className="pointer-events-none fixed bottom-4 right-4 z-50 flex w-[min(92vw,380px)] flex-col gap-2"
+        aria-live="polite"
+        aria-atomic="false"
+      >
         {toasts.map((toast) => (
           <div
             key={toast.id}
@@ -353,6 +430,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         ))}
       </div>
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
     </div>
   );
 }

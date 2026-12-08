@@ -2,6 +2,7 @@
 
 import { useApp } from './providers';
 import { Badge, Button, cn } from './ui';
+import { SavedViews } from './saved-views';
 
 /**
  * Sticky, network-wide filter bar: branch → specialty → period.
@@ -119,6 +120,7 @@ export function FiltersBar({
 
         <div className="ml-auto flex items-center gap-2">
           {extra}
+          <SavedViews />
           <Button variant="ghost" size="sm" onClick={resetFilters} title="Сбросить все фильтры">
             Сбросить
           </Button>

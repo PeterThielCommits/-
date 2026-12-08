@@ -241,6 +241,8 @@ export function assignRecommendations(
     (a, b) => a.created_ms - b.created_ms || a.entry_id.localeCompare(b.entry_id),
   );
   const usedSlots = new Set<string>();
+  // A patient with several waitlist entries must not receive two overlapping proposals.
+  const patientProposals = new Map<string, Interval[]>();
   const assignments: ScoredAssignment[] = [];
 
   for (const entry of ordered) {
@@ -253,6 +255,7 @@ export function assignRecommendations(
       if (slot.specialty !== entry.specialty) continue;
       if (slot.branch_id !== entry.branch_id) continue;
       if (slot.duration_minutes < entry.required_duration_minutes) continue;
+      if (anyOverlap([slot.start_ms, slot.end_ms], patientProposals.get(entry.patient_ref))) continue;
       const { checks, eligible } = evaluateCandidate(slot, entry, index, demoNowMs);
       if (!eligible) continue;
       const { score, components } = scoreCandidate(slot, entry, demoNowMs, waitingDays);
@@ -270,6 +273,9 @@ export function assignRecommendations(
     candidates.sort((a, b) => b.score - a.score || a.slot.start_ms - b.slot.start_ms);
     const best = candidates[0];
     usedSlots.add(best.slot.slot_id);
+    const proposed = patientProposals.get(entry.patient_ref) ?? [];
+    proposed.push([best.slot.start_ms, best.slot.end_ms]);
+    patientProposals.set(entry.patient_ref, proposed);
     assignments.push(best);
   }
 

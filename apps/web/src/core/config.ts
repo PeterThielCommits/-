@@ -62,6 +62,8 @@ export type Permission =
   | 'view.recommendations'
   | 'decide.recommendation'
   | 'outreach.create'
+  | 'demand.manage'
+  | 'requests.decide'
   | 'admin.seed'
   | 'admin.reset';
 
@@ -72,9 +74,11 @@ const ROLE_PERMISSIONS: Record<DemoRole, Permission[]> = {
     'view.recommendations',
     'decide.recommendation',
     'outreach.create',
+    'demand.manage',
+    'requests.decide',
   ],
-  branch_manager: ['view.branch', 'view.recommendations', 'decide.recommendation', 'outreach.create'],
-  coordinator: ['view.branch', 'view.recommendations', 'decide.recommendation', 'outreach.create'],
+  branch_manager: ['view.branch', 'view.recommendations', 'decide.recommendation', 'outreach.create', 'demand.manage', 'requests.decide'],
+  coordinator: ['view.branch', 'view.recommendations', 'decide.recommendation', 'outreach.create', 'demand.manage', 'requests.decide'],
   tech_admin: ['view.network', 'view.branch', 'view.recommendations', 'admin.seed', 'admin.reset'],
 };
 
@@ -125,6 +129,11 @@ export const STATUS_LABELS: Record<string, string> = {
   accepted: 'Подтверждена',
   rejected: 'Отклонена',
   expired: 'Истекла',
+  open: 'Открыто',
+  converted: 'В листе ожидания',
+  withdrawn: 'Отозвано',
+  approved: 'Применён',
+  declined: 'Отклонён',
   active: 'Активна',
   offered: 'Предложена',
   fulfilled: 'Закрыта',

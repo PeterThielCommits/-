@@ -19,6 +19,10 @@ const WRITE_PATTERNS: RegExp[] = [
   /^\/api\/v1\/recommendations(\/.*)?$/,
   /^\/api\/v1\/outreach(\/.*)?$/,
   /^\/api\/v1\/admin(\/.*)?$/,
+  // Пациентский канал открыт без входа (демо), поэтому его мутации обязаны быть под лимитом.
+  /^\/api\/v1\/patient(\/.*)?$/,
+  /^\/api\/v1\/patient-requests(\/.*)?$/,
+  /^\/api\/v1\/unmet-demand(\/.*)?$/,
 ];
 
 const limiter = new SlidingWindowLimiter(WRITE_LIMIT, WRITE_WINDOW_MS);

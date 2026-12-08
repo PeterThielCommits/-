@@ -15,12 +15,28 @@ PORT="${PORT:-3000}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 LOG="${LOG:-/tmp/next-dev.log}"
 
+port_is_open() {
+  (exec 3<>"/dev/tcp/127.0.0.1/${PORT}") 2>/dev/null
+}
+
+# Resolves the PID that listens on :PORT. `ss -p` shows no PIDs in some sandboxes (no
+# CAP_NET_ADMIN / hidepid), which used to make `stop` report "nothing listening" while the
+# server kept running — and then `npm run seed` correctly refused to touch the busy database.
+# Fallbacks: lsof → fuser → the Next.js server process itself.
 pid_on_port() {
-  ss -ltnp 2>/dev/null \
-    | grep -E "[:.]${PORT}[[:space:]]" \
-    | grep -o 'pid=[0-9]*' \
-    | head -1 \
-    | cut -d= -f2 || true
+  local pid=""
+  pid="$(ss -ltnp 2>/dev/null | grep -E "[:.]${PORT}[[:space:]]" | grep -o 'pid=[0-9]*' | head -1 | cut -d= -f2 || true)"
+  if [ -z "${pid}" ] && command -v lsof >/dev/null 2>&1; then
+    pid="$(lsof -ti "tcp:${PORT}" -sTCP:LISTEN 2>/dev/null | head -1 || true)"
+  fi
+  if [ -z "${pid}" ] && command -v fuser >/dev/null 2>&1; then
+    pid="$(fuser "${PORT}/tcp" 2>/dev/null | tr -s ' ' '\n' | grep -E '^[0-9]+$' | head -1 || true)"
+  fi
+  if [ -z "${pid}" ] && port_is_open; then
+    # "[n]ext-server" cannot match its own command line, so the shell running this never matches itself.
+    pid="$(pgrep -f '[n]ext-server' | head -1 || true)"
+  fi
+  echo "${pid}"
 }
 
 stop() {

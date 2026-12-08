@@ -30,7 +30,7 @@ describe('каталог поиска', () => {
   });
 
   it('экраны ведут на реальные маршруты приложения', () => {
-    const routes = ['/', '/appointments', '/forecast', '/capacity', '/plan', '/recommendations', '/outreach', '/simulator', '/report', '/audit', '/model', '/docs'];
+    const routes = ['/', '/appointments', '/forecast', '/capacity', '/plan', '/intelligence', '/demand', '/patient', '/recommendations', '/outreach', '/simulator', '/report', '/audit', '/model', '/docs'];
     for (const screen of SEARCH_SCREENS) {
       expect(routes).toContain(screen.href);
     }

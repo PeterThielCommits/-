@@ -24,6 +24,8 @@ import {
 } from './optimizer';
 import { SPECIALTY_LABELS, type DemoRole } from './config';
 import { appointmentToRiskInput, predictRisk } from './risk';
+import { auditNow, newId } from '../lib/ids';
+import { invalidateCache } from '../lib/cache';
 
 export interface RecommendationEffect {
   delta_pp: number;
@@ -51,6 +53,9 @@ export interface RecommendationItem {
   decided_at: string | null;
   appointment_id: string | null;
   model_version: string | null;
+  /** Patient answer in the patient channel: null = no answer yet (silence is never consent). */
+  patient_consent: 'accepted' | 'declined' | null;
+  patient_consent_at: string | null;
   rationale: string;
   constraints_checked: Array<{ code: string; label: string; passed: boolean; detail: string }>;
   expected_effect: RecommendationEffect;
@@ -210,27 +215,145 @@ async function doctorDayUtilization(db: DbClient, doctorId: string, dayStartIso:
   return { available_minutes: available, booked_minutes: booked, utilization: available > 0 ? booked / available : null };
 }
 
-export async function generateRecommendations(
-  options: { branch?: string | null; specialty?: string | null; limit?: number; role: DemoRole | string },
-  ctxIn?: ClinicContext,
-): Promise<{ created: number; expired: number; scanned: { slots: number; waitlist: number }; items: RecommendationItem[] }> {
-  const ctx = ctxIn ?? (await getClinicContext());
-  if (!ctx.mlEnabled) {
-    // The recommendation engine is rule-based and works without ML; only risk context is
-    // omitted. We still note it in the response through risk_context = null.
+/**
+ * Releases waitlist entries held by pending proposals that are about to expire.
+ * Without this an entry stays `offered` forever and silently drops out of every later
+ * batch — the patient would never be matched again.
+ */
+async function expirePending(db: DbClient, whereSql: string, params: unknown[]): Promise<string[]> {
+  const expired = await db.query<{ id: string; waitlist_entry_id: string }>(
+    `UPDATE recommendations r SET status = 'expired', decided_at = $1
+     ${whereSql}
+     RETURNING r.id, r.waitlist_entry_id`,
+    params,
+  );
+  if (expired.length > 0) {
+    const entryIds = [...new Set(expired.map((row) => row.waitlist_entry_id))];
+    await db.query(
+      `UPDATE waitlist SET status = 'active'
+       WHERE status = 'offered' AND entry_id = ANY($1::text[])
+         AND NOT EXISTS (
+           SELECT 1 FROM recommendations r2
+           WHERE r2.waitlist_entry_id = waitlist.entry_id AND r2.status = 'pending'
+         )`,
+      [entryIds],
+    );
   }
-  await ensureReady();
-  const db = await getDb();
-  const limit = Math.min(Math.max(options.limit ?? 12, 1), 40);
+  return expired.map((row) => row.id);
+}
 
-  const [slotRows, waitlistRows, index] = await Promise.all([
-    loadHorizonSlots(db, ctx, { branch: options.branch ?? null, specialty: options.specialty ?? null }),
-    loadWaitlist(db, { branch: options.branch ?? null, specialty: options.specialty ?? null }),
-    loadConflicts(db, ctx),
+interface InsertContext {
+  ctx: ClinicContext;
+  batchId: string;
+  nowIso: string;
+  branchNames: Map<string, string>;
+  doctorNames: Map<string, string>;
+}
+
+/** Persists one proposal (pending) and reserves its waitlist entry as `offered`. */
+async function insertProposal(
+  db: DbClient,
+  assignment: ScoredAssignment,
+  slotRow: SlotRowDb,
+  rank: number,
+  ic: InsertContext,
+): Promise<string> {
+  const dayStart = dayStartMs(dayOf(slotRow.start_at));
+  const utilizationBefore = await doctorDayUtilization(
+    db,
+    slotRow.doctor_id,
+    new Date(dayStart).toISOString(),
+    new Date(dayStart + 86_400_000).toISOString(),
+  );
+  const addedMinutes = Number(slotRow.duration_minutes);
+  const afterValue =
+    utilizationBefore.available_minutes > 0
+      ? (utilizationBefore.booked_minutes + addedMinutes) / utilizationBefore.available_minutes
+      : null;
+
+  const rationale = describeRationale(assignment, {
+    doctor: ic.doctorNames.get(slotRow.doctor_id) ?? slotRow.doctor_id,
+    branch: ic.branchNames.get(slotRow.branch_id) ?? slotRow.branch_id,
+    room: slotRow.room_id,
+    specialty: SPECIALTY_LABELS[slotRow.specialty]?.ru ?? slotRow.specialty,
+    slotLabel: `${formatDateRu(slotRow.start_at)} ${formatTime(slotRow.start_at)}–${formatTime(slotRow.end_at)}`,
+  });
+
+  // Risk context is informational only: it never changes eligibility or ranking.
+  let riskContext: Record<string, unknown> | null = null;
+  if (ic.ctx.mlEnabled) {
+    const sameDay = await db.query<Record<string, unknown>>(
+      `SELECT * FROM appointments
+       WHERE status = 'scheduled' AND branch_id = $1 AND scheduled_start_at >= $2 AND scheduled_start_at < $3
+       LIMIT 400`,
+      [slotRow.branch_id, new Date(dayStart).toISOString(), new Date(dayStart + 86_400_000).toISOString()],
+    );
+    let high = 0;
+    let scanned = 0;
+    for (const row of sameDay) {
+      const prediction = predictRisk(appointmentToRiskInput(row));
+      if (!prediction) break;
+      scanned += 1;
+      if (prediction.level === 'high') high += 1;
+    }
+    riskContext = { day: dayOf(slotRow.start_at), high_risk_appointments: high, scanned };
+  }
+
+  const expectedEffect = {
+    slot_minutes: addedMinutes,
+    utilization_before: round(utilizationBefore.utilization),
+    utilization_after: round(afterValue),
+    delta_pp:
+      afterValue !== null && utilizationBefore.utilization !== null
+        ? round((afterValue - utilizationBefore.utilization) * 100)
+        : null,
+    booked_minutes_before: utilizationBefore.booked_minutes,
+    available_minutes: utilizationBefore.available_minutes,
+    waiting_days: assignment.waiting_days,
+    score_components: assignment.components,
+  };
+
+  const id = `REC-${ic.batchId.replace(/^BATCH-/, '')}-${String(rank).padStart(2, '0')}`;
+  const inserted = await db.query<{ id: string }>(
+    `INSERT INTO recommendations
+      (id, slot_id, waitlist_entry_id, score, rank, constraints_checked, rationale,
+       expected_effect, risk_context, status, model_version, batch_id, created_at)
+     VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7,$8::jsonb,$9::jsonb,'pending',$10,$11,$12)
+     RETURNING id`,
+    [
+      id,
+      slotRow.slot_id,
+      assignment.entry.entry_id,
+      assignment.score,
+      rank,
+      JSON.stringify(assignment.checks),
+      rationale,
+      JSON.stringify(expectedEffect),
+      riskContext ? JSON.stringify(riskContext) : null,
+      ic.ctx.mlEnabled ? 'noshow-lr-v1.0.0' : null,
+      ic.batchId,
+      ic.nowIso,
+    ],
+  );
+  await db.query(`UPDATE waitlist SET status = 'offered' WHERE entry_id = $1 AND status = 'active'`, [
+    assignment.entry.entry_id,
   ]);
+  return inserted[0].id;
+}
 
-  const slots = slotRows.map(slotToLike);
-  const entries: WaitlistLike[] = waitlistRows.map((row) => ({
+async function loadNames(db: DbClient) {
+  const [branches, doctors] = await Promise.all([
+    db.query<{ branch_id: string; name_ru: string }>(`SELECT branch_id, name_ru FROM branches`),
+    db.query<{ doctor_id: string; display_name_ru: string }>(`SELECT doctor_id, display_name_ru FROM doctors`),
+  ]);
+  return {
+    branchNames: new Map(branches.map((row) => [row.branch_id, row.name_ru])),
+    doctorNames: new Map(doctors.map((row) => [row.doctor_id, row.display_name_ru])),
+  };
+}
+
+function toWaitlistLike(row: Awaited<ReturnType<typeof loadWaitlist>>[number]): WaitlistLike {
+  return {
     entry_id: row.entry_id,
     patient_ref: row.patient_ref,
     branch_id: row.branch_id,
@@ -240,147 +363,118 @@ export async function generateRecommendations(
     preferred_window: row.preferred_window,
     preferred_doctor_id: row.preferred_doctor_id,
     urgency: row.urgency,
-  }));
+  };
+}
 
-  const assignments = assignRecommendations(entries, slots, index, ctx.demoNowMs, limit);
-  if (assignments.length === 0) {
-    return { created: 0, expired: 0, scanned: { slots: slots.length, waitlist: entries.length }, items: [] };
-  }
-
-  const slotById = new Map(slotRows.map((row) => [row.slot_id, row]));
-  const branchNames = new Map(
-    (await db.query<{ branch_id: string; name_ru: string }>(`SELECT branch_id, name_ru FROM branches`)).map((row) => [
-      row.branch_id,
-      row.name_ru,
-    ]),
-  );
-  const doctorNames = new Map(
-    (await db.query<{ doctor_id: string; display_name_ru: string }>(`SELECT doctor_id, display_name_ru FROM doctors`)).map(
-      (row) => [row.doctor_id, row.display_name_ru],
-    ),
-  );
-  const entryById = new Map(waitlistRows.map((row) => [row.entry_id, row]));
-
-  const batchId = `BATCH-${Date.now().toString(36).toUpperCase()}`;
+export async function generateRecommendations(
+  options: { branch?: string | null; specialty?: string | null; limit?: number; role: DemoRole | string },
+  ctxIn?: ClinicContext,
+): Promise<{ created: number; expired: number; scanned: { slots: number; waitlist: number }; items: RecommendationItem[] }> {
+  const ctx = ctxIn ?? (await getClinicContext());
+  // The engine is rule-based and works without ML; only the informational risk context
+  // is omitted (risk_context = null) when the model is switched off.
+  await ensureReady();
+  const db = await getDb();
+  const limit = Math.min(Math.max(options.limit ?? 12, 1), 40);
+  const batchId = newId('BATCH');
   const nowIso = new Date().toISOString();
-  let created = 0;
 
-  // Pending proposals from earlier batches become stale once a new batch is generated.
-  const expired = await db.query<{ id: string }>(
-    `UPDATE recommendations SET status = 'expired', decided_at = $1
-     WHERE status = 'pending' RETURNING id`,
-    [nowIso],
-  );
+  // One transaction: expiring the previous batch, re-reading the waitlist (now including
+  // entries released by that expiry), inserting proposals and the audit event either all
+  // happen or none of them do.
+  const outcome = await db.transaction(async (tx) => {
+    const expiredIds = await expirePending(tx, `WHERE r.status = 'pending'`, [nowIso]);
 
-  for (const assignment of assignments) {
-    const slotRow = slotById.get(assignment.slot.slot_id);
-    const entryRow = entryById.get(assignment.entry.entry_id);
-    if (!slotRow || !entryRow) continue;
+    const [slotRows, waitlistRows, index] = await Promise.all([
+      loadHorizonSlots(tx, ctx, { branch: options.branch ?? null, specialty: options.specialty ?? null }),
+      loadWaitlist(tx, { branch: options.branch ?? null, specialty: options.specialty ?? null }),
+      loadConflicts(tx, ctx),
+    ]);
+    const slots = slotRows.map(slotToLike);
+    const entries = waitlistRows.map(toWaitlistLike);
+    const assignments = assignRecommendations(entries, slots, index, ctx.demoNowMs, limit);
 
-    const dayStart = dayStartMs(dayOf(slotRow.start_at));
-    const utilizationBefore = await doctorDayUtilization(
-      db,
-      slotRow.doctor_id,
-      new Date(dayStart).toISOString(),
-      new Date(dayStart + 86_400_000).toISOString(),
-    );
-    const addedMinutes = Number(slotRow.duration_minutes);
-    const utilizationAfter = {
-      ...utilizationBefore,
-      booked_minutes: utilizationBefore.booked_minutes + addedMinutes,
-      utilization:
-        utilizationBefore.available_minutes > 0
-          ? (utilizationBefore.booked_minutes + addedMinutes) / utilizationBefore.available_minutes
-          : null,
-    };
-
-    const rationale = describeRationale(assignment, {
-      doctor: doctorNames.get(slotRow.doctor_id) ?? slotRow.doctor_id,
-      branch: branchNames.get(slotRow.branch_id) ?? slotRow.branch_id,
-      room: slotRow.room_id,
-      specialty: SPECIALTY_LABELS[slotRow.specialty]?.ru ?? slotRow.specialty,
-      slotLabel: `${formatDateRu(slotRow.start_at)} ${formatTime(slotRow.start_at)}–${formatTime(slotRow.end_at)}`,
-    });
-
-    // Risk context: how many high-risk appointments are already booked that day?
-    let riskContext: Record<string, unknown> | null = null;
-    if (ctx.mlEnabled) {
-      const sameDay = await db.query<Record<string, unknown>>(
-        `SELECT * FROM appointments
-         WHERE status = 'scheduled' AND branch_id = $1 AND scheduled_start_at >= $2 AND scheduled_start_at < $3
-         LIMIT 400`,
-        [slotRow.branch_id, new Date(dayStart).toISOString(), new Date(dayStart + 86_400_000).toISOString()],
-      );
-      let high = 0;
-      let scanned = 0;
-      for (const row of sameDay) {
-        const prediction = predictRisk(appointmentToRiskInput(row));
-        if (!prediction) break;
-        scanned += 1;
-        if (prediction.level === 'high') high += 1;
-      }
-      riskContext = { day: dayOf(slotRow.start_at), high_risk_appointments: high, scanned };
+    const slotById = new Map(slotRows.map((row) => [row.slot_id, row]));
+    const names = await loadNames(tx);
+    let created = 0;
+    for (const assignment of assignments) {
+      const slotRow = slotById.get(assignment.slot.slot_id);
+      if (!slotRow) continue;
+      await insertProposal(tx, assignment, slotRow, created + 1, { ctx, batchId, nowIso, ...names });
+      created += 1;
     }
 
-    const expectedEffect = {
-      slot_minutes: addedMinutes,
-      utilization_before: round(utilizationBefore.utilization),
-      utilization_after: round(utilizationAfter.utilization),
-      delta_pp: round(
-        (utilizationAfter.utilization ?? 0) > 0 && utilizationBefore.utilization !== null
-          ? ((utilizationAfter.utilization ?? 0) - utilizationBefore.utilization) * 100
-          : null,
-      ),
-      booked_minutes_before: utilizationBefore.booked_minutes,
-      available_minutes: utilizationBefore.available_minutes,
-      waiting_days: assignment.waiting_days,
-      score_components: assignment.components,
-    };
-
-    const id = `REC-${nowIso.replace(/[-:TZ.]/g, '').slice(0, 14)}-${String(created + 1).padStart(2, '0')}`;
-
-    await db.query(
-      `INSERT INTO recommendations
-        (id, slot_id, waitlist_entry_id, score, rank, constraints_checked, rationale,
-         expected_effect, risk_context, status, model_version, batch_id, created_at)
-       VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7,$8::jsonb,$9::jsonb,'pending',$10,$11,$12)
-       ON CONFLICT (id) DO NOTHING`,
+    await tx.query(
+      `INSERT INTO audit_events (id, entity_type, entity_id, actor_role, action, reason_code, reason, payload, created_at)
+       VALUES ($1,'recommendation_batch',$2,$3,'generate','batch_generated',$4,$5::jsonb,$6)`,
       [
-        id,
-        slotRow.slot_id,
-        entryRow.entry_id,
-        assignment.score,
-        created + 1,
-        JSON.stringify(assignment.checks),
-        rationale,
-        JSON.stringify(expectedEffect),
-        riskContext ? JSON.stringify(riskContext) : null,
-        ctx.mlEnabled ? 'noshow-lr-v1.0.0' : null,
+        newId('AUD'),
         batchId,
-        nowIso,
+        String(options.role),
+        `Сформировано ${created} предложений; просканировано ${slots.length} слотов и ${entries.length} заявок листа ожидания.`,
+        JSON.stringify({ slots: slots.length, waitlist: entries.length, created, expired: expiredIds.length }),
+        auditNow(),
       ],
     );
-    await db.query(`UPDATE waitlist SET status = 'offered' WHERE entry_id = $1 AND status = 'active'`, [
-      entryRow.entry_id,
-    ]);
-    created += 1;
-  }
+    return { created, expired: expiredIds.length, scanned: { slots: slots.length, waitlist: entries.length } };
+  });
 
+  invalidateCache();
+  const items = await listRecommendations({ status: 'pending', limit: 60 }, ctx);
+  return { ...outcome, items };
+}
+
+/**
+ * Slot recovery: after a *confirmed* cancellation the freed slot gets its own targeted
+ * search over the active waitlist. Unlike a full batch it never expires other pending
+ * proposals. Returns the created proposal id, or null when no compatible request exists.
+ */
+export async function proposeForSlot(
+  db: DbClient,
+  slotId: string,
+  ctx: ClinicContext,
+  role: string,
+  /** The patient who released the slot (a reschedule) is never offered the same time back. */
+  excludePatientRef?: string,
+): Promise<{ recommendation_id: string | null; scanned: number; reason: string }> {
+  const slotRows = await db.query<SlotRowDb>(`${SLOT_SELECT} WHERE s.slot_id = $1 AND s.status = 'free'`, [slotId]);
+  if (slotRows.length === 0) {
+    return { recommendation_id: null, scanned: 0, reason: 'Слот недоступен для подбора (не свободен).' };
+  }
+  const slotRow = slotRows[0];
+  const [allWaitlist, index] = await Promise.all([
+    loadWaitlist(db, { branch: slotRow.branch_id, specialty: slotRow.specialty }),
+    loadConflicts(db, ctx),
+  ]);
+  const waitlistRows = excludePatientRef ? allWaitlist.filter((row) => row.patient_ref !== excludePatientRef) : allWaitlist;
+  const assignments = assignRecommendations(waitlistRows.map(toWaitlistLike), [slotToLike(slotRow)], index, ctx.demoNowMs, 1);
+  if (assignments.length === 0) {
+    return {
+      recommendation_id: null,
+      scanned: waitlistRows.length,
+      reason:
+        waitlistRows.length === 0
+          ? 'В листе ожидания нет активных заявок этой специальности и филиала.'
+          : 'Ни одна активная заявка не прошла жёсткие ограничения (длительность, конфликты, время).',
+    };
+  }
+  const batchId = newId('BATCH');
+  const nowIso = new Date().toISOString();
+  const names = await loadNames(db);
+  const id = await insertProposal(db, assignments[0], slotRow, 1, { ctx, batchId, nowIso, ...names });
   await db.query(
-    `INSERT INTO audit_events (id, entity_type, entity_id, actor_role, action, reason_code, reason, payload, created_at)
-     VALUES ($1,'recommendation_batch',$2,$3,'generate','batch_generated',$4,$5::jsonb,$6)`,
+    `INSERT INTO audit_events (id, recommendation_id, entity_type, entity_id, actor_role, action, reason_code, reason, payload, created_at)
+     VALUES ($1,$2,'recommendation',$2,$3,'slot_recovery','slot_released',$4,$5::jsonb,$6)`,
     [
-      `AUD-${Date.now().toString(36).toUpperCase()}`,
-      batchId,
-      String(options.role),
-      `Сформировано ${created} предложений; просканировано ${slots.length} слотов и ${entries.length} заявок листа ожидания.`,
-      JSON.stringify({ slots: slots.length, waitlist: entries.length, created, expired: expired.length }),
-      nowIso,
+      newId('AUD'),
+      id,
+      role,
+      `Освободившийся слот ${slotId} предложен заявке ${assignments[0].entry.entry_id}. Ожидает решения сотрудника.`,
+      JSON.stringify({ slot_id: slotId, entry_id: assignments[0].entry.entry_id, scanned: waitlistRows.length }),
+      auditNow(),
     ],
   );
-
-  const items = await listRecommendations({ status: 'pending', limit: 60 }, ctx);
-  return { created, expired: expired.length, scanned: { slots: slots.length, waitlist: entries.length }, items };
+  return { recommendation_id: id, scanned: waitlistRows.length, reason: 'Найден совместимый кандидат из листа ожидания.' };
 }
 
 function dayOf(value: Date | string): string {
@@ -431,6 +525,8 @@ export async function listRecommendations(
     decided_at: row.decided_at ? new Date(row.decided_at).toISOString() : null,
     appointment_id: row.appointment_id ? String(row.appointment_id) : null,
     model_version: row.model_version ?? null,
+    patient_consent: (row.patient_consent ?? null) as RecommendationItem['patient_consent'],
+    patient_consent_at: row.patient_consent_at ? new Date(row.patient_consent_at).toISOString() : null,
     rationale: String(row.rationale),
     constraints_checked: row.constraints_checked ?? [],
     expected_effect: (row.expected_effect ?? {}) as RecommendationEffect,
@@ -529,6 +625,18 @@ export class DecisionError extends Error {
   }
 }
 
+/** Accept reasons that themselves document the patient's consent (captured by staff). */
+const CONSENT_BEARING_REASONS = new Set(['confirmed_by_phone']);
+
+function alreadyDecided(status: string, decidedAt: unknown): DecisionError {
+  return new DecisionError(
+    'already_decided',
+    `Рекомендация уже в статусе «${status}» — повторное решение невозможно`,
+    409,
+    { status, decided_at: decidedAt ?? null },
+  );
+}
+
 export async function decideRecommendation(
   recommendationId: string,
   input: DecisionInput,
@@ -553,12 +661,7 @@ export async function decideRecommendation(
     throw new DecisionError('not_found', 'Рекомендация не найдена', 404);
   }
   if (recommendation.status !== 'pending') {
-    throw new DecisionError(
-      'already_decided',
-      `Рекомендация уже в статусе «${recommendation.status}» — повторное решение невозможно`,
-      409,
-      { status: recommendation.status, decided_at: recommendation.decided_at },
-    );
+    throw alreadyDecided(recommendation.status, recommendation.decided_at);
   }
   if (!input.reason_code) {
     throw new DecisionError('reason_required', 'Укажите причину решения: без неё аудит неполный', 422);
@@ -568,14 +671,17 @@ export async function decideRecommendation(
   // created during the demo can never be time-stamped *after* its own visit — the database
   // CHECK constraint enforces the same invariant.
   const nowIso = ctx.demoNow;
-  const auditId = `AUD-${Date.now().toString(36).toUpperCase()}-${Math.floor(Math.random() * 1000)}`;
+  const auditId = newId('AUD');
 
   if (input.action === 'reject') {
     await db.transaction(async (tx) => {
-      await tx.query(
-        `UPDATE recommendations SET status = 'rejected', decided_at = $2 WHERE id = $1 AND status = 'pending'`,
+      // Claim the row first: a concurrent second decision gets 0 rows and a clean 409.
+      const claimed = await tx.query<{ id: string }>(
+        `UPDATE recommendations SET status = 'rejected', decided_at = $2
+         WHERE id = $1 AND status = 'pending' RETURNING id`,
         [recommendationId, nowIso],
       );
+      if (claimed.length === 0) throw alreadyDecided('decided', null);
       await tx.query(`UPDATE waitlist SET status = 'active' WHERE entry_id = $1 AND status = 'offered'`, [
         recommendation.waitlist_entry_id,
       ]);
@@ -589,10 +695,11 @@ export async function decideRecommendation(
           input.reason_code,
           input.reason ?? '',
           JSON.stringify({ slot_id: recommendation.slot_id, entry_id: recommendation.waitlist_entry_id }),
-          nowIso,
+          auditNow(),
         ],
       );
     });
+    invalidateCache();
     return {
       status: 'rejected',
       appointment_id: null,
@@ -603,45 +710,63 @@ export async function decideRecommendation(
   }
 
   // ---------------------------------------------------------------- acceptance ----
-  // Re-validate constraints at decision time using fresh data.
-  const conflicts = await loadConflicts(db, ctx);
-  const slotRow = await db.query<SlotRowDb>(
-    `${SLOT_SELECT} WHERE s.slot_id = $1`,
-    [recommendation.slot_id],
-  );
-  if (slotRow.length === 0) {
-    throw new DecisionError('slot_missing', 'Слот больше не существует', 409);
+  // Patient consent is mandatory for a schedule change: either the patient accepted the
+  // offer in the patient channel, or staff record that consent was obtained by phone.
+  const consent = recommendation.patient_consent as string | null;
+  if (consent === 'declined') {
+    throw new DecisionError('patient_declined', 'Пациент отказался от этого предложения — подтверждение невозможно.', 409);
   }
-  const slot = slotToLike(slotRow[0]);
-  const entry: WaitlistLike = {
-    entry_id: String(recommendation.waitlist_entry_id),
-    patient_ref: String(recommendation.patient_ref),
-    branch_id: String(recommendation.branch_id),
-    specialty: String(recommendation.specialty),
-    required_duration_minutes: Number(recommendation.required_duration_minutes),
-    created_ms: ctx.demoNowMs,
-    preferred_window: 'any',
-    preferred_doctor_id: null,
-    urgency: 'low',
-  };
-  const { checks, eligible } = evaluateCandidate(slot, entry, conflicts, ctx.demoNowMs);
-  if (!eligible) {
-    const failed = checks.filter((check) => !check.passed);
+  if (consent !== 'accepted' && !CONSENT_BEARING_REASONS.has(input.reason_code)) {
     throw new DecisionError(
-      'constraints_failed',
-      `Подтверждение отклонено: слот перестал удовлетворять ограничениям (${failed
-        .map((check) => check.label)
-        .join(', ')}). Сформируйте рекомендации заново.`,
+      'consent_required',
+      'Нет согласия пациента: дождитесь ответа в пациентском канале или выберите причину «Пациент подтвердил время по телефону».',
       409,
-      { checks },
     );
   }
 
-  const appointmentId = `APT-REC-${Date.now().toString(36).toUpperCase()}`;
-  const startIso = new Date(slot.start_ms).toISOString();
-  const endIso = new Date(slot.end_ms).toISOString();
+  const appointmentId = newId('APT-REC');
 
   const result = await db.transaction(async (tx) => {
+    // Claim the recommendation: exactly one decision can win.
+    const claimed = await tx.query<{ id: string }>(
+      `UPDATE recommendations
+         SET status = 'accepted', decided_at = $2, appointment_id = $3
+       WHERE id = $1 AND status = 'pending' RETURNING id`,
+      [recommendationId, nowIso, appointmentId],
+    );
+    if (claimed.length === 0) throw alreadyDecided('decided', null);
+
+    // Re-validate every hard constraint on fresh data *inside* the transaction.
+    const conflicts = await loadConflicts(tx, ctx);
+    const slotRow = await tx.query<SlotRowDb>(`${SLOT_SELECT} WHERE s.slot_id = $1`, [recommendation.slot_id]);
+    if (slotRow.length === 0) {
+      throw new DecisionError('slot_missing', 'Слот больше не существует', 409);
+    }
+    const slot = slotToLike(slotRow[0]);
+    const entry: WaitlistLike = {
+      entry_id: String(recommendation.waitlist_entry_id),
+      patient_ref: String(recommendation.patient_ref),
+      branch_id: String(recommendation.branch_id),
+      specialty: String(recommendation.specialty),
+      required_duration_minutes: Number(recommendation.required_duration_minutes),
+      created_ms: ctx.demoNowMs,
+      preferred_window: 'any',
+      preferred_doctor_id: null,
+      urgency: 'low',
+    };
+    const { checks, eligible } = evaluateCandidate(slot, entry, conflicts, ctx.demoNowMs);
+    if (!eligible) {
+      const failed = checks.filter((check) => !check.passed);
+      throw new DecisionError(
+        'constraints_failed',
+        `Подтверждение отклонено: слот перестал удовлетворять ограничениям (${failed
+          .map((check) => check.label)
+          .join(', ')}). Сформируйте рекомендации заново.`,
+        409,
+        { checks },
+      );
+    }
+
     // Atomic reservation: only one caller can flip free → booked.
     const booked = await tx.query<{ slot_id: string }>(
       `UPDATE slots SET status = 'booked', appointment_id = $2
@@ -649,26 +774,22 @@ export async function decideRecommendation(
       [recommendation.slot_id, appointmentId],
     );
     if (booked.length === 0) {
-      throw new DecisionError(
-        'slot_taken',
-        'Слот уже занят другим действием. Обновите список рекомендаций.',
-        409,
-      );
+      throw new DecisionError('slot_taken', 'Слот уже занят другим действием. Обновите список рекомендаций.', 409);
     }
 
-    // Recompute patient history snapshot at the moment of booking (pre-visit state only).
-    const history = await tx.query<{ attended: number; no_shows: number; cancellations: number; visits: number }>(
+    // Patient history snapshot at the moment of booking (pre-visit state only).
+    const history = await tx.query<{ attended: number; no_shows: number; cancellations: number }>(
       `SELECT
          count(*) FILTER (WHERE status = 'attended')::int AS attended,
          count(*) FILTER (WHERE status = 'no_show')::int AS no_shows,
-         count(*) FILTER (WHERE status = 'cancelled')::int AS cancellations,
-         count(*) FILTER (WHERE status = 'attended')::int AS visits
-       FROM appointments WHERE patient_ref = $1`,
-      [entry.patient_ref],
+         count(*) FILTER (WHERE status = 'cancelled')::int AS cancellations
+       FROM appointments WHERE patient_ref = $1 AND scheduled_start_at < $2`,
+      [entry.patient_ref, ctx.demoNow],
     );
-    const stats = history[0] ?? { attended: 0, no_shows: 0, cancellations: 0, visits: 0 };
-    const terminal = Number(stats.attended) + Number(stats.no_shows);
-    const attendanceRate = terminal > 0 ? Number(stats.attended) / terminal : null;
+    const stats = history[0] ?? { attended: 0, no_shows: 0, cancellations: 0 };
+    const attended = Number(stats.attended);
+    const terminal = attended + Number(stats.no_shows);
+    const attendanceRate = terminal > 0 ? attended / terminal : null;
     const leadDays = Math.max(0, Math.floor((slot.start_ms - ctx.demoNowMs) / 86_400_000));
 
     await tx.query(
@@ -686,27 +807,25 @@ export async function decideRecommendation(
         slot.specialty,
         entry.patient_ref,
         nowIso,
-        startIso,
-        endIso,
+        new Date(slot.start_ms).toISOString(),
+        new Date(slot.end_ms).toISOString(),
         slot.duration_minutes,
         leadDays,
         Number(stats.no_shows),
         Number(stats.cancellations),
-        Number(stats.visits),
+        attended,
         attendanceRate,
-        Number(stats.visits) === 0,
+        attended === 0,
         recommendation.slot_id,
       ],
     );
 
-    await tx.query(`UPDATE waitlist SET status = 'fulfilled' WHERE entry_id = $1`, [
-      recommendation.waitlist_entry_id,
-    ]);
+    await tx.query(`UPDATE waitlist SET status = 'fulfilled' WHERE entry_id = $1`, [recommendation.waitlist_entry_id]);
+    // A request registered as unmet demand is resolved by this booking.
     await tx.query(
-      `UPDATE recommendations
-         SET status = 'accepted', decided_at = $2, appointment_id = $3
-       WHERE id = $1 AND status = 'pending'`,
-      [recommendationId, nowIso, appointmentId],
+      `UPDATE unmet_demand SET status = 'converted', resolved_at = $2
+       WHERE waitlist_entry_id = $1 AND status IN ('open','converted') AND resolved_at IS NULL`,
+      [recommendation.waitlist_entry_id, nowIso],
     );
     await tx.query(
       `INSERT INTO audit_events
@@ -723,32 +842,26 @@ export async function decideRecommendation(
           entry_id: recommendation.waitlist_entry_id,
           patient_ref: entry.patient_ref,
           appointment_id: appointmentId,
+          patient_consent: consent ?? 'by_phone',
           constraints_checked: checks,
           session_context: {
             note: 'Действие подтверждено оператором; автоматических изменений расписания нет.',
           },
         }),
-        nowIso,
+        auditNow(),
       ],
     );
-
-    return { appointmentId };
+    return { appointmentId, slot };
   });
+  invalidateCache();
 
-  const dayStart = dayStartMs(dayOf(startIso));
-  const utilizationBefore = await doctorDayUtilization(
-    db,
-    slot.doctor_id,
-    new Date(dayStart).toISOString(),
-    new Date(dayStart + 86_400_000).toISOString(),
-  );
+  const dayStart = dayStartMs(dayOf(new Date(result.slot.start_ms).toISOString()));
   const utilizationAfter = await doctorDayUtilization(
     db,
-    slot.doctor_id,
+    result.slot.doctor_id,
     new Date(dayStart).toISOString(),
     new Date(dayStart + 86_400_000).toISOString(),
   );
-  void utilizationBefore;
 
   return {
     status: 'accepted',
@@ -804,13 +917,15 @@ export async function expireStaleRecommendations(ctxIn?: ClinicContext): Promise
   const ctx = ctxIn ?? (await getClinicContext());
   await ensureReady();
   const db = await getDb();
-  const result = await db.query<{ id: string }>(
-    `UPDATE recommendations r SET status = 'expired', decided_at = $1
-     FROM slots s
-     WHERE s.slot_id = r.slot_id AND r.status = 'pending'
-       AND (s.status <> 'free' OR s.start_at < $2)
-     RETURNING r.id`,
-    [new Date().toISOString(), new Date(ctx.demoNowMs).toISOString()],
+  const expired = await db.transaction((tx) =>
+    expirePending(
+      tx,
+      `FROM slots s
+       WHERE s.slot_id = r.slot_id AND r.status = 'pending'
+         AND (s.status <> 'free' OR s.start_at < $2)`,
+      [new Date().toISOString(), new Date(ctx.demoNowMs).toISOString()],
+    ),
   );
-  return result.length;
+  if (expired.length > 0) invalidateCache();
+  return expired.length;
 }

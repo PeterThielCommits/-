@@ -22,6 +22,7 @@ export interface AggregateRow {
   cancelled: number;
   scheduled: number;
   booked_minutes: number;
+  attended_minutes: number;
   patients: number;
   new_patients: number;
   with_reminder: number;
@@ -147,6 +148,7 @@ async function aggregateAppointments(
       count(*) FILTER (WHERE a.status = 'cancelled')::int AS cancelled,
       count(*) FILTER (WHERE a.status = 'scheduled')::int AS scheduled,
       COALESCE(sum(a.duration_minutes) FILTER (WHERE a.status IN ('attended','no_show','scheduled')), 0)::int AS booked_minutes,
+      COALESCE(sum(a.duration_minutes) FILTER (WHERE a.status = 'attended'), 0)::int AS attended_minutes,
       count(DISTINCT a.patient_ref)::int AS patients,
       count(*) FILTER (WHERE a.is_new_patient)::int AS new_patients,
       count(*) FILTER (WHERE a.reminder_sent)::int AS with_reminder,
@@ -172,6 +174,7 @@ async function aggregateAppointments(
     cancelled: asNumber(row.cancelled),
     scheduled: asNumber(row.scheduled),
     booked_minutes: asNumber(row.booked_minutes),
+    attended_minutes: asNumber(row.attended_minutes),
     patients: asNumber(row.patients),
     new_patients: asNumber(row.new_patients),
     with_reminder: asNumber(row.with_reminder),
@@ -283,6 +286,42 @@ export async function getDashboard(filters: Filters, ctxIn?: ClinicContext): Pro
       [new Date(filters.fromMs).toISOString(), new Date(filters.toMs).toISOString(), filters.branch, filters.specialty],
     ),
   ]);
+
+  // Room windows: a room is "open" from its first shift start to its last shift end per day.
+  const [roomRows, recoveredRows, unmetRows] = await Promise.all([
+    db.query<Record<string, unknown>>(
+      `WITH win AS (
+         SELECT s.room_id, s.day, min(s.starts_at) AS st, max(s.ends_at) AS en
+         FROM shifts s JOIN doctors d ON d.doctor_id = s.doctor_id
+         WHERE s.starts_at >= $1 AND s.starts_at < $2
+           AND ($3::text IS NULL OR s.branch_id = $3)
+           AND ($4::text IS NULL OR d.specialty = $4)
+         GROUP BY s.room_id, s.day)
+       SELECT COALESCE(sum(extract(epoch FROM en - st) / 60), 0)::int AS open_minutes,
+              count(DISTINCT room_id)::int AS rooms
+       FROM win`,
+      [new Date(filters.fromMs).toISOString(), new Date(filters.toMs).toISOString(), filters.branch, filters.specialty],
+    ),
+    db.query<Record<string, unknown>>(
+      `SELECT count(*)::int AS recovered, COALESCE(sum(a.duration_minutes), 0)::int AS minutes
+       FROM appointments a
+       WHERE a.created_by = 'recommendation'
+         AND ($1::text IS NULL OR a.branch_id = $1)
+         AND ($2::text IS NULL OR a.specialty = $2)`,
+      [filters.branch, filters.specialty],
+    ),
+    db
+      .query<Record<string, unknown>>(
+        `SELECT count(*) FILTER (WHERE status = 'open')::int AS open,
+                COALESCE(sum(required_duration_minutes) FILTER (WHERE status = 'open'), 0)::int AS minutes
+         FROM unmet_demand
+         WHERE ($1::text IS NULL OR branch_id = $1 OR branch_id IS NULL)
+           AND ($2::text IS NULL OR specialty = $2)`,
+        [filters.branch, filters.specialty],
+      )
+      .catch(() => [] as Record<string, unknown>[]),
+  ]);
+  const roomOpenMinutes = asNumber(roomRows[0]?.open_minutes);
 
   const channelTotal = channelRows.reduce((sum, row) => sum + asNumber(row.count), 0);
   const channels = channelRows.map((row) => ({
@@ -474,7 +513,7 @@ export async function getDashboard(filters: Filters, ctxIn?: ClinicContext): Pro
     }),
     makeKpi({
       key: 'doctor_utilization',
-      label: 'Загрузка врачей',
+      label: 'Плановая загрузка врачей',
       value: doctorUtilization,
       unit: 'percent',
       numerator: total.booked_minutes,
@@ -487,6 +526,52 @@ export async function getDashboard(filters: Filters, ctxIn?: ClinicContext): Pro
       previous: prevDoctorUtilization,
       higher_is_better: true,
       thresholds: { good: 0.75, warn: 0.6, higher_is_good: true },
+    }),
+    makeKpi({
+      key: 'completed',
+      label: 'Состоявшиеся визиты',
+      value: total.attended,
+      unit: 'count',
+      numerator: total.attended,
+      denominator: null,
+      numerator_label: 'Записи со статусом «пришёл»',
+      denominator_label: '—',
+      formula: 'COUNT(appointments WHERE status = attended)',
+      hint: 'Факт: только визиты с зафиксированным исходом «пришёл».',
+      period: { from: filters.from, to: filters.to },
+      previous: prev.attended,
+      higher_is_better: true,
+    }),
+    makeKpi({
+      key: 'actual_utilization',
+      label: 'Фактическая загрузка врачей',
+      value: safeRatio(total.attended_minutes, available),
+      unit: 'percent',
+      numerator: total.attended_minutes,
+      denominator: available,
+      numerator_label: 'Минуты состоявшихся приёмов',
+      denominator_label: 'Доступные минуты смен',
+      formula: 'минуты attended ÷ минуты смен × 100%',
+      hint: 'В отличие от плановой загрузки, неявки и будущие записи не учитываются — только то, что реально произошло.',
+      period: { from: filters.from, to: filters.to },
+      previous: safeRatio(prev.attended_minutes, prevAvailable),
+      higher_is_better: true,
+      thresholds: { good: 0.65, warn: 0.5, higher_is_good: true },
+    }),
+    makeKpi({
+      key: 'room_utilization',
+      label: 'Загрузка кабинетов',
+      value: safeRatio(total.booked_minutes, roomOpenMinutes),
+      unit: 'percent',
+      numerator: total.booked_minutes,
+      denominator: roomOpenMinutes,
+      numerator_label: 'Минуты приёмов в кабинетах',
+      denominator_label: 'Минуты работы кабинетов (от первой до последней смены дня)',
+      formula: 'занятые минуты ÷ окно работы кабинетов × 100%',
+      hint: `Кабинетов в срезе: ${asNumber(roomRows[0]?.rooms)}. Окно кабинета считается по фактическим сменам, а не по вывеске.`,
+      period: { from: filters.from, to: filters.to },
+      higher_is_better: true,
+      thresholds: { good: 0.7, warn: 0.5, higher_is_good: true },
     }),
     makeKpi({
       key: 'slot_fill_rate',
@@ -518,6 +603,34 @@ export async function getDashboard(filters: Filters, ctxIn?: ClinicContext): Pro
       previous: null,
       higher_is_better: true,
       thresholds: { good: 0.5, warn: 0.25, higher_is_good: true },
+    }),
+    makeKpi({
+      key: 'recovered_slots',
+      label: 'Восстановленные слоты',
+      value: asNumber(recoveredRows[0]?.recovered),
+      unit: 'count',
+      numerator: asNumber(recoveredRows[0]?.recovered),
+      denominator: null,
+      numerator_label: `Записи, созданные после подтверждения рекомендаций (${formatMinutes(asNumber(recoveredRows[0]?.minutes))})`,
+      denominator_label: '—',
+      formula: "COUNT(appointments WHERE created_by = 'recommendation')",
+      hint: 'Свободные или освобождённые после подтверждённой отмены слоты, занятые пациентами из листа ожидания с подтверждением сотрудника.',
+      period: { from: ctx.anchorDate, to: addDays(ctx.anchorDate, 7) },
+      higher_is_better: true,
+    }),
+    makeKpi({
+      key: 'unmet_demand',
+      label: 'Неудовлетворённый спрос',
+      value: asNumber(unmetRows[0]?.open),
+      unit: 'count',
+      numerator: asNumber(unmetRows[0]?.open),
+      denominator: null,
+      numerator_label: `Открытые обращения без подходящего времени (${formatMinutes(asNumber(unmetRows[0]?.minutes))})`,
+      denominator_label: '—',
+      formula: "COUNT(unmet_demand WHERE status = 'open')",
+      hint: 'Только зарегистрированные обращения — нижняя граница спроса, а не полный рыночный спрос.',
+      period: { from: ctx.anchorDate, to: addDays(ctx.anchorDate, 7) },
+      higher_is_better: false,
     }),
   ];
 
@@ -715,6 +828,7 @@ function emptyAggregate(): AggregateRow {
     cancelled: 0,
     scheduled: 0,
     booked_minutes: 0,
+    attended_minutes: 0,
     patients: 0,
     new_patients: 0,
     with_reminder: 0,

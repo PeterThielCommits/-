@@ -15,6 +15,9 @@ const ROLE = process.env.E2E_ROLE ?? 'coordinator';
 
 let passed = 0;
 let failed = 0;
+// Each section behaves as its own client: the platform rate-limits mutations per client and
+// route family (30/min), and one long scenario must not starve the next one.
+let currentClient = 'e2e-start';
 const timings: Array<{ name: string; ms: number }> = [];
 
 const green = (text: string) => `\u001b[32m${text}\u001b[0m`;
@@ -40,6 +43,7 @@ async function api<T = any>(
     method: options.method ?? 'GET',
     headers: {
       'content-type': 'application/json',
+      'x-forwarded-for': currentClient,
       ...(options.role === null ? {} : { 'x-medflow-role': options.role ?? ROLE }),
     },
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
@@ -53,7 +57,7 @@ async function postApi(path: string, body: unknown) {
   const started = performance.now();
   const response = await fetch(`${BASE}/api/v1${path}`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', 'x-forwarded-for': currentClient },
     body: JSON.stringify(body),
   });
   const json = await response.json();
@@ -62,6 +66,7 @@ async function postApi(path: string, body: unknown) {
 }
 
 async function section(name: string, run: () => Promise<void>) {
+  currentClient = `e2e-s${name.split('.')[0]}`;
   console.log(`\n${name}`);
   try {
     await run();
@@ -331,6 +336,22 @@ async function main() {
       invalid.status === 400 && invalidBody?.error?.code === 'validation_error',
     );
 
+    // --- what-if модель мощности ------------------------------------------------------------
+    const wiBase = await postApi('/simulate/whatif', {});
+    check('what-if baseline: BEFORE equals AFTER', wiBase.data.before?.completed_visits === wiBase.data.after?.completed_visits);
+    const wi = await postApi('/simulate/whatif', { appointments_pct: 50, recovery_pct: 50, price_per_visit: 10000 });
+    check(
+      'what-if: demand growth never exceeds capacity (no overbooking)',
+      wi.data.after.scheduled_visits <= wi.data.after.demand_visits && wi.data.after.planned_utilization <= 1,
+    );
+    check('what-if returns assumptions', (wi.data.assumptions ?? []).length > 0);
+    const wiBad = await fetch(`${BASE}/api/v1/simulate/whatif`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ work_time_pct: 500 }),
+    });
+    check('what-if out-of-range input is a 400', wiBad.status === 400);
+
     // --- недельный отчёт ----------------------------------------------------------------
     const dash = await api('/dashboard/summary');
     const report = await api('/report/weekly');
@@ -424,6 +445,162 @@ async function main() {
     );
     check('service passport lists four demo roles', (meta.data.roles ?? []).length === 4);
     check('service passport declares languages and read-only routes', (meta.data.service?.languages ?? []).includes('ru') && (meta.data.service?.read_only_routes ?? []).includes('/simulate'));
+  });
+
+
+  await section('12. Patient channel, slot recovery, consent, concurrency, unmet demand', async () => {
+    const kpiOf = async (key: string) => {
+      const dash = await api('/dashboard/summary');
+      return Number((dash.data.kpis ?? []).find((k: any) => k.key === key)?.value ?? NaN);
+    };
+    const recoveredBefore = await kpiOf('recovered_slots');
+    const dash0 = await api('/dashboard/summary');
+    const keys = (dash0.data.kpis ?? []).map((k: any) => k.key);
+    check('all 11 required KPI keys present', ['appointments', 'completed', 'cancellation_rate', 'no_show_rate', 'doctor_utilization', 'actual_utilization', 'room_utilization', 'slot_fill_rate', 'unmet_demand', 'recovered_slots', 'waitlist_conversion'].every((k) => keys.includes(k)), keys.join(','));
+    const unmetKpi = (dash0.data.kpis ?? []).find((k: any) => k.key === 'room_utilization');
+    check('every KPI explains numerator, denominator, period and source', (dash0.data.kpis ?? []).every((k: any) => k.formula && k.period_from && k.period_to && 'numerator' in k && 'denominator' in k), `${(dash0.data.kpis ?? []).length} KPIs`);
+    check('room utilisation has a real denominator', Number(unmetKpi?.denominator) > 0, String(unmetKpi?.denominator));
+
+    // ---- find a patient whose booked visit could be matched by someone on the waitlist ----
+    const wl = await api('/waitlist');
+    const active = new Set<string>((wl.data.items ?? []).filter((w: any) => w.status === 'active').map((w: any) => `${w.branch_id}|${w.specialty}`));
+    const list = await api('/appointments?scope=upcoming&pageSize=200&sort=start_asc');
+    let target: any = null;
+    for (const item of list.data.items ?? []) {
+      if (item.status !== 'scheduled') continue;
+      if (!active.has(`${item.branch_id}|${item.specialty}`)) continue;
+      const view = await api(`/patient/${item.patient_ref}`);
+      const found = (view.data.appointments ?? []).find((a: any) => a.appointment_id === item.appointment_id && !a.pending_request);
+      if (found) {
+        target = { ref: item.patient_ref, id: item.appointment_id };
+        break;
+      }
+    }
+    check('found a patient visit with a compatible waitlist candidate', Boolean(target), target ? `${target.ref} ${target.id}` : 'none');
+    if (!target) return;
+
+    const conf1 = await api(`/patient/appointments/${target.id}/confirm`, { method: 'POST', body: { patient_ref: target.ref }, role: null });
+    const conf2 = await api(`/patient/appointments/${target.id}/confirm`, { method: 'POST', body: { patient_ref: target.ref }, role: null });
+    check('visit confirmation is idempotent (second tap is a no-op)', conf1.status === 200 && conf2.status === 200 && conf2.data.already_confirmed === true);
+    const stranger = await api(`/patient/appointments/${target.id}/confirm`, { method: 'POST', body: { patient_ref: 'PAT-00001' }, role: null });
+    check("another patient cannot touch someone else's visit (404, no existence leak)", stranger.status === 404 || target.ref === 'PAT-00001', String(stranger.status));
+    const badRef = await api('/patient/NOT-A-CODE', { role: null });
+    check('malformed patient code is rejected (422)', badRef.status === 422, String(badRef.status));
+    const ghost = await api('/patient/PAT-99999', { role: null });
+    check('unknown patient is 404', ghost.status === 404, String(ghost.status));
+
+    const req = await api(`/patient/appointments/${target.id}/request`, { method: 'POST', body: { patient_ref: target.ref, type: 'cancel' }, role: null });
+    check('cancel request is accepted as a request (201)', req.status === 201, String(req.status));
+    const view = await api(`/patient/${target.ref}`);
+    const stillThere = (view.data.appointments ?? []).find((a: any) => a.appointment_id === target.id);
+    check('a request alone does not cancel the visit (silence/request ≠ cancellation)', stillThere?.status === 'scheduled' && Boolean(stillThere?.pending_request));
+    const dupReq = await api(`/patient/appointments/${target.id}/request`, { method: 'POST', body: { patient_ref: target.ref, type: 'cancel' }, role: null });
+    check('duplicate request is rejected (409)', dupReq.status === 409, String(dupReq.status));
+
+    const denied = await api(`/patient-requests/${req.data.id}/decision`, { method: 'POST', body: { action: 'approve' }, role: 'tech_admin' });
+    check('technical admin cannot approve patient requests (403)', denied.status === 403, String(denied.status));
+    const approve = await api(`/patient-requests/${req.data.id}/decision`, { method: 'POST', body: { action: 'approve' } });
+    check('staff approval cancels the visit and frees the slot', approve.status === 200 && Boolean(approve.data.slot_freed), approve.data?.message ?? '');
+    const approveAgain = await api(`/patient-requests/${req.data.id}/decision`, { method: 'POST', body: { action: 'approve' } });
+    check('second approval of the same request is rejected (409)', approveAgain.status === 409, String(approveAgain.status));
+    const recId: string | null = approve.data?.recovery?.recommendation_id ?? null;
+    check('freed slot automatically produced a pending proposal for a waitlist candidate', Boolean(recId), String(recId));
+
+    if (recId) {
+      const pending = await api('/recommendations?status=pending&limit=100');
+      const rec = (pending.data.items ?? pending.data ?? []).find((r: any) => r.id === recId);
+      check('proposal is pending and carries no consent yet', rec?.status === 'pending' && rec?.patient_consent === null);
+      const noConsent = await api(`/recommendations/${recId}/decision`, { method: 'POST', body: { action: 'accept', reason_code: 'matches_preference' } });
+      check('staff cannot confirm without patient consent (409 consent_required)', noConsent.status === 409 && noConsent.raw?.error?.code === 'consent_required', noConsent.raw?.error?.code);
+      const candidate = rec.candidate.patient_ref;
+      const otherOffer = await api(`/patient/offers/${recId}`, { method: 'POST', body: { patient_ref: 'PAT-00001', answer: 'accept' }, role: null });
+      check("a different patient cannot answer someone else's offer (404)", otherOffer.status === 404 || candidate === 'PAT-00001', String(otherOffer.status));
+      const declined = await api(`/patient/offers/${recId}`, { method: 'POST', body: { patient_ref: candidate, answer: 'decline' }, role: null });
+      check('patient refusal closes the proposal', declined.status === 200 && declined.data.patient_consent === 'declined');
+      const afterDecline = await api(`/recommendations/${recId}/decision`, { method: 'POST', body: { action: 'accept', reason_code: 'confirmed_by_phone' } });
+      check('declined proposal can no longer be confirmed (409)', afterDecline.status === 409, String(afterDecline.status));
+    }
+
+    // ---- consent + concurrent double confirmation ----
+    const gen = await api('/recommendations/generate', { method: 'POST', body: { limit: 6 } });
+    const batch: any[] = gen.data.items ?? [];
+    check('generation creates proposals', gen.status === 200 && batch.length > 0, `${batch.length}`);
+    const offered = (await api('/waitlist')).data.items.filter((w: any) => w.status === 'offered').length;
+    check('waitlist "offered" entries exactly match pending proposals (no stuck entries)', offered === batch.length, `${offered} vs ${batch.length}`);
+    const pick = batch[0];
+    const consent = await api(`/patient/offers/${pick.id}`, { method: 'POST', body: { patient_ref: pick.candidate.patient_ref, answer: 'accept' }, role: null });
+    check('patient accepts the offer (consent recorded, schedule unchanged)', consent.status === 200 && consent.data.patient_consent === 'accepted');
+    const racers = await Promise.all(
+      Array.from({ length: 4 }, () => api(`/recommendations/${pick.id}/decision`, { method: 'POST', body: { action: 'accept', reason_code: 'matches_preference' } })),
+    );
+    const wins = racers.filter((r) => r.status === 200).length;
+    const losses = racers.filter((r) => r.status === 409).length;
+    check('4 concurrent confirmations → exactly one wins, the rest get 409', wins === 1 && losses === 3, racers.map((r) => r.status).join(','));
+    const winner = racers.find((r) => r.status === 200);
+    const aptId = winner?.data?.appointment_id;
+    const aptCheck = await api(`/appointments/${aptId}`);
+    check('the created appointment exists with status scheduled', aptCheck.status === 200, String(aptCheck.status));
+    const recoveredAfter = await kpiOf('recovered_slots');
+    // The KPI counts rows created_by = 'recommendation': +1 (not +4) proves the race created exactly one appointment.
+    check('race created exactly one appointment (Recovered Slots +1, not +4)', recoveredAfter === recoveredBefore + 1, `${recoveredBefore} -> ${recoveredAfter}`);
+
+    // ---- expiry: a new batch expires old pending proposals and releases their candidates ----
+    const stale = batch.find((r) => r.id !== pick.id);
+    const gen2 = await api('/recommendations/generate', { method: 'POST', body: { limit: 6 } });
+    check('second generation succeeds', gen2.status === 200);
+    if (stale) {
+      const lateConsent = await api(`/patient/offers/${stale.id}`, { method: 'POST', body: { patient_ref: stale.candidate.patient_ref, answer: 'accept' }, role: null });
+      check('answering an expired offer is rejected (409)', lateConsent.status === 409, String(lateConsent.status));
+      const lateAccept = await api(`/recommendations/${stale.id}/decision`, { method: 'POST', body: { action: 'accept', reason_code: 'confirmed_by_phone' } });
+      check('confirming an expired proposal is rejected (409)', lateAccept.status === 409, String(lateAccept.status));
+    }
+    const offered2 = (await api('/waitlist')).data.items.filter((w: any) => w.status === 'offered').length;
+    const pending2 = (gen2.data.items ?? []).length;
+    check('after re-generation no waitlist entry is stuck in "offered"', offered2 === pending2, `${offered2} vs ${pending2}`);
+
+    // ---- audit persistence ----
+    const audit = await api('/audit?limit=100');
+    const actions = new Set((audit.data.items ?? []).map((e: any) => e.action));
+    check('audit journal recorded patient and staff steps', ['patient_confirm', 'patient_cancel_request', 'patient_request_approve', 'slot_recovery', 'patient_decline', 'patient_consent', 'accept', 'generate'].every((a) => actions.has(a)), [...actions].join(','));
+
+    // ---- unmet demand ----
+    const forbidden = await api('/unmet-demand', { method: 'POST', body: {}, role: 'tech_admin' });
+    check('technical admin cannot register unmet demand (403)', forbidden.status === 403, String(forbidden.status));
+    const bad = await api('/unmet-demand', { method: 'POST', body: { patient_ref: 'bad' } });
+    check('invalid unmet-demand payload is 422 with field details', bad.status === 422 && Boolean(bad.raw?.error?.details), String(bad.status));
+    const overview = await api('/unmet-demand');
+    check('unmet-demand overview reports capacity vs process gaps and an honesty disclaimer', Boolean(overview.data.summary) && /нижняя граница/.test(overview.data.disclaimer), `open=${overview.data.summary?.open}`);
+    const patients = await api('/patient/samples');
+    const patientRef = patients.data.with_appointments[0].patient_ref;
+    const today = list.raw?.meta?.demo_now?.slice(0, 10) ?? '2026-12-07';
+    const payload = { patient_ref: patientRef, specialty: 'dermatology', branch_id: 'BR-ALM-01', preferred_period: 'any', preferred_from: today, preferred_to: today, required_duration_minutes: 30, reason_code: 'no_free_slot', accepts_alternative: true };
+    const first = await api('/unmet-demand', { method: 'POST', body: payload });
+    const dupe = await api('/unmet-demand', { method: 'POST', body: payload });
+    const raced = await Promise.all([1, 2, 3].map(() => api('/unmet-demand', { method: 'POST', body: { ...payload, specialty: 'neurology' } })));
+    check('unmet request registered (201) and exact duplicate rejected (409)', (first.status === 201 || first.status === 409) && dupe.status === 409, `${first.status}/${dupe.status}`);
+    check('3 concurrent identical registrations → at most one is stored', raced.filter((r) => r.status === 201).length <= 1 && raced.every((r) => r.status === 201 || r.status === 409), raced.map((r) => r.status).join(','));
+    const pastPeriod = await api('/unmet-demand', { method: 'POST', body: { ...payload, specialty: 'cardiology', preferred_from: '2020-01-01', preferred_to: '2020-01-02' } });
+    check('a period entirely in the past is rejected (422)', pastPeriod.status === 422, String(pastPeriod.status));
+    if (first.status === 201) {
+      const convert = await api(`/unmet-demand/${first.data.id}/convert`, { method: 'POST' });
+      const convertAgain = await api(`/unmet-demand/${first.data.id}/convert`, { method: 'POST' });
+      check('open request converts into a waitlist entry, second conversion is 409', convert.status === 200 && Boolean(convert.data.entry_id) && convertAgain.status === 409, `${convert.status}/${convertAgain.status}`);
+    }
+
+    // ---- intelligence ----
+    for (const mode of ['actual', 'planned', 'forecast']) {
+      const heat = await api(`/intelligence/heatmap?mode=${mode}`);
+      const cells = heat.data.cells ?? [];
+      check(`heatmap (${mode}) covers 7×13 hours with consistent levels`, heat.status === 200 && cells.length === 91 && cells.every((c: any) => c.capacity_minutes >= 0 && c.load_minutes >= 0 && (c.capacity_minutes > 0 ? c.utilization !== null : c.utilization === null)), `${cells.length} cells`);
+    }
+    const badMode = await api('/intelligence/heatmap?mode=nonsense');
+    check('unknown heatmap mode is 422', badMode.status === 422, String(badMode.status));
+    const anomalies = await api('/intelligence/anomalies');
+    check('every anomaly carries numeric justification', (anomalies.data.anomalies ?? []).every((a: any) => a.justification && a.baseline_n > 0 && Number.isFinite(a.value)), `${anomalies.data.total_anomalies}`);
+    const assistant = await api('/intelligence/assistant');
+    check('assistant items have problem, evidence, action, effect and constraints', (assistant.data.insights ?? []).length > 0 && assistant.data.insights.every((i: any) => i.problem && i.evidence.length && i.action.href && i.expected_effect && i.constraints), `${assistant.data.insights?.length}`);
+    const emptyFilter = await api('/intelligence/anomalies?branch=BR-NOPE');
+    check('unknown filter does not crash (graceful empty result)', emptyFilter.status === 200 || emptyFilter.status === 400 || emptyFilter.status === 422, String(emptyFilter.status));
   });
 
   console.log('\nLatency:');

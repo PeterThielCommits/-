@@ -9,7 +9,7 @@
  * Usage: `npm run sync:artifacts` (also runs automatically before dev/build/test).
  */
 
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 const here = path.dirname(new URL(import.meta.url).pathname);
@@ -21,12 +21,19 @@ function toTsLiteral(value: unknown): string {
 }
 
 /* ------------------------------------ schema -------------------------------------- */
-const schemaPath = path.join(repoRoot, 'database', 'migrations', '001_init.sql');
-if (!existsSync(schemaPath)) {
-  throw new Error(`Schema file not found: ${schemaPath}`);
+// Every migration is idempotent (IF NOT EXISTS), so the bundle runs them all, in order,
+// on every bootstrap — databases created by an older build are upgraded in place.
+const migrationsDir = path.join(repoRoot, 'database', 'migrations');
+if (!existsSync(path.join(migrationsDir, '001_init.sql'))) {
+  throw new Error(`Schema file not found: ${migrationsDir}/001_init.sql`);
 }
-const schemaSql = readFileSync(schemaPath, 'utf8');
-const schemaModule = `// AUTO-GENERATED from database/migrations/001_init.sql — do not edit by hand.
+const migrationFiles = readdirSync(migrationsDir)
+  .filter((name) => /^\d{3}_.+\.sql$/.test(name))
+  .sort();
+const schemaSql = migrationFiles
+  .map((name) => `-- >>> ${name}\n${readFileSync(path.join(migrationsDir, name), 'utf8')}`)
+  .join('\n');
+const schemaModule = `// AUTO-GENERATED from database/migrations/*.sql (${migrationFiles.join(', ')}) — do not edit by hand.
 // Regenerate with: npm run sync:artifacts
 export const SCHEMA_SQL = ${JSON.stringify(schemaSql)};
 `;

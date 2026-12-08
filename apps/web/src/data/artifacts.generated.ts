@@ -2919,4 +2919,4 @@ export const DEMAND_ARTIFACT_JSON: unknown = {
     "Воскресенье — нерабочий день сети, прогноз фиксирован 0."
   ]
 };
-export const ARTIFACTS_GENERATED_AT = "2026-12-07T16:36:06.647Z";
+export const ARTIFACTS_GENERATED_AT = "2026-12-08T09:00:38.779Z";

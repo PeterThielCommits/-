@@ -58,8 +58,38 @@ export async function ok<T>(data: T, status = 200, extraHeaders?: Record<string,
   return NextResponse.json({ data, meta }, { status, headers: extraHeaders });
 }
 
+/**
+ * Domain errors from `src/core/*` (DecisionError, UnmetError, PatientError…) carry their own
+ * `code` and HTTP `status`; they are mapped 1:1 without core depending on Next.js.
+ */
+function isDomainError(error: unknown): error is Error & { code: string; status: number; details?: unknown } {
+  if (!(error instanceof Error)) return false;
+  const candidate = error as unknown as { code?: unknown; status?: unknown };
+  return (
+    typeof candidate.code === 'string' &&
+    typeof candidate.status === 'number' &&
+    candidate.status >= 400 &&
+    candidate.status < 500
+  );
+}
+
+/** Parses and validates a JSON body; any failure is a 422 with field-level details. */
+export async function parseBody<T>(request: Request, schema: { safeParse(input: unknown): { success: true; data: T } | { success: false; error: { flatten(): unknown } } }, message: string): Promise<T> {
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    throw new ApiError('invalid_body', message, 422);
+  }
+  const parsed = schema.safeParse(body);
+  if (!parsed.success) {
+    throw new ApiError('invalid_body', message, 422, parsed.error.flatten());
+  }
+  return parsed.data;
+}
+
 export async function fail(error: unknown) {
-  if (error instanceof ApiError) {
+  if (error instanceof ApiError || isDomainError(error)) {
     return NextResponse.json(
       { error: { code: error.code, message: error.message, details: error.details ?? null } },
       { status: error.status },

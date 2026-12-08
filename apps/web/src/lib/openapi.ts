@@ -158,6 +158,9 @@ export function buildOpenApiSpec(baseUrl = 'http://localhost:3000') {
       { name: 'audit', description: 'Журнал аудита' },
       { name: 'model', description: 'Паспорт модели и качество данных' },
       { name: 'admin', description: 'Служебные операции демо-стенда' },
+      { name: 'intelligence', description: 'Тепловая карта, отклонения (robust z-score), лента рекомендаций' },
+      { name: 'demand', description: 'Неудовлетворённый спрос' },
+      { name: 'patient', description: 'Демо-канал пациента и очередь запросов сотрудника' },
     ],
     paths: {
       '/health': {
@@ -522,6 +525,172 @@ export function buildOpenApiSpec(baseUrl = 'http://localhost:3000') {
             },
             'Пустое тело = базовый сценарий',
           ),
+          responses: responses({ type: 'object' }),
+        },
+      },
+      '/simulate/whatif': {
+        post: {
+          tags: ['decisions'],
+          summary: 'Сценарная модель мощности: BEFORE / AFTER',
+          description:
+            'Рычаги: рабочее время, число записей, доля неявок, восстановление слотов, ресурсы (кабинеты), цена визита. ' +
+            'Мощность = min(врачи, кабинеты), овербукинг не допускается, восстановление ограничено листом ожидания. ' +
+            'Цена — допущение руководителя. Ничего не меняет в базе; ответ содержит допущения и предупреждения.',
+          parameters: [...filterParams],
+          requestBody: jsonBody(
+            {
+              type: 'object',
+              properties: {
+                work_time_pct: { type: 'number', minimum: -30, maximum: 30, default: 0 },
+                appointments_pct: { type: 'number', minimum: -30, maximum: 50, default: 0 },
+                no_show_pct: { type: 'number', minimum: 0, maximum: 60, description: 'По умолчанию — фактическая доля за 28 дней' },
+                recovery_pct: { type: 'number', minimum: 0, maximum: 100, default: 0 },
+                resources_pct: { type: 'number', minimum: -30, maximum: 50, default: 0 },
+                price_per_visit: { type: 'number', minimum: 0, maximum: 1000000 },
+              },
+            },
+            'Пустое тело = базовый сценарий',
+          ),
+          responses: responses({ type: 'object' }),
+        },
+      },
+      '/intelligence/heatmap': {
+        get: {
+          tags: ['intelligence'],
+          summary: 'Тепловая карта загрузки «день недели × час»',
+          description:
+            'Нагрузка и мощность в одних единицах (врачебные минуты). Режимы: actual — состоявшиеся визиты за 28 дней; ' +
+            'planned — записи на 7 дней; forecast — прогноз спроса на 7 дней. Режимы не смешиваются.',
+          parameters: [{ name: 'mode', in: 'query', required: false, schema: { type: 'string', enum: ['actual', 'planned', 'forecast'], default: 'planned' } }, ...filterParams],
+          responses: responses({ type: 'object' }),
+        },
+      },
+      '/intelligence/anomalies': {
+        get: {
+          tags: ['intelligence'],
+          summary: 'Отклонения по robust z-score (медиана/MAD) за последние 14 дней',
+          description:
+            'Объём записей (к тому же дню недели), доля отмен и неявок (к 28 предыдущим дням). Обработаны MAD = 0, малая выборка и отсутствие данных; ' +
+            'каждое отклонение содержит числовое обоснование.',
+          parameters: [...filterParams],
+          responses: responses({ type: 'object' }),
+        },
+      },
+      '/intelligence/assistant': {
+        get: {
+          tags: ['intelligence'],
+          summary: 'Лента управленческих рекомендаций (детерминированная, без LLM)',
+          description: 'Проблема, данные, объяснение, действие, ожидаемый эффект и ограничения для каждой карточки.',
+          parameters: [...filterParams],
+          responses: responses({ type: 'object' }),
+        },
+      },
+      '/unmet-demand': {
+        get: {
+          tags: ['demand'],
+          summary: 'Зарегистрированный неудовлетворённый спрос против свободной мощности',
+          description: 'Только зарегистрированные обращения — нижняя граница спроса. Для каждого — вердикт: дефицит мощности, разрыв процесса или альтернатива.',
+          parameters: [{ name: 'status', in: 'query', required: false, schema: { type: 'string', enum: ['open', 'converted', 'withdrawn', 'all'] } }, ...filterParams],
+          responses: responses({ type: 'object' }),
+        },
+        post: {
+          tags: ['demand'],
+          summary: 'Зарегистрировать обращение (с защитой от дублей)',
+          parameters: [roleHeader],
+          requestBody: jsonBody({
+            type: 'object',
+            required: ['patient_ref', 'specialty', 'branch_id', 'preferred_period', 'preferred_from', 'preferred_to', 'required_duration_minutes', 'reason_code', 'accepts_alternative'],
+            properties: {
+              patient_ref: { type: 'string', example: 'PAT-00458' },
+              specialty: { type: 'string', example: 'therapy' },
+              branch_id: { type: 'string', nullable: true },
+              preferred_period: { type: 'string', enum: ['morning', 'afternoon', 'any'] },
+              preferred_from: { type: 'string', example: '2026-12-09' },
+              preferred_to: { type: 'string', example: '2026-12-11' },
+              required_duration_minutes: { type: 'integer', minimum: 10, maximum: 120 },
+              reason_code: { type: 'string', example: 'no_free_slot' },
+              accepts_alternative: { type: 'boolean' },
+            },
+          }),
+          responses: responses({ type: 'object' }, '201'),
+        },
+      },
+      '/unmet-demand/{id}/convert': {
+        post: {
+          tags: ['demand'],
+          summary: 'Перевести обращение в лист ожидания (FIFO сохраняется)',
+          parameters: [roleHeader, { name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+          responses: responses({ type: 'object' }),
+        },
+      },
+      '/unmet-demand/{id}/withdraw': {
+        post: {
+          tags: ['demand'],
+          summary: 'Пациент отозвал обращение',
+          parameters: [roleHeader, { name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+          responses: responses({ type: 'object' }),
+        },
+      },
+      '/patient/samples': {
+        get: { tags: ['patient'], summary: 'Синтетические пациенты для быстрого входа в демо-канал', responses: responses({ type: 'object' }) },
+      },
+      '/patient/{ref}': {
+        get: {
+          tags: ['patient'],
+          summary: 'Пациентский канал: визиты, предложения, лист ожидания',
+          parameters: [{ name: 'ref', in: 'path', required: true, schema: { type: 'string', example: 'PAT-00122' } }],
+          responses: responses({ type: 'object' }),
+        },
+      },
+      '/patient/appointments/{id}/confirm': {
+        post: {
+          tags: ['patient'],
+          summary: 'Пациент подтверждает визит (идемпотентно)',
+          parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+          requestBody: jsonBody({ type: 'object', required: ['patient_ref'], properties: { patient_ref: { type: 'string' } } }),
+          responses: responses({ type: 'object' }),
+        },
+      },
+      '/patient/appointments/{id}/request': {
+        post: {
+          tags: ['patient'],
+          summary: 'Запрос отмены или переноса (расписание не меняется до решения сотрудника)',
+          parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+          requestBody: jsonBody({
+            type: 'object',
+            required: ['patient_ref', 'type'],
+            properties: { patient_ref: { type: 'string' }, type: { type: 'string', enum: ['cancel', 'reschedule'] }, note: { type: 'string', maxLength: 300 } },
+          }),
+          responses: responses({ type: 'object' }, '201'),
+        },
+      },
+      '/patient/offers/{id}': {
+        post: {
+          tags: ['patient'],
+          summary: 'Пациент принимает или отклоняет предложенный слот (согласие)',
+          parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+          requestBody: jsonBody({
+            type: 'object',
+            required: ['patient_ref', 'answer'],
+            properties: { patient_ref: { type: 'string' }, answer: { type: 'string', enum: ['accept', 'decline'] } },
+          }),
+          responses: responses({ type: 'object' }),
+        },
+      },
+      '/patient-requests': {
+        get: {
+          tags: ['patient'],
+          summary: 'Очередь запросов пациентов для сотрудника',
+          parameters: [roleHeader, { name: 'status', in: 'query', required: false, schema: { type: 'string', enum: ['pending', 'approved', 'declined', 'all'] } }],
+          responses: responses({ type: 'object' }),
+        },
+      },
+      '/patient-requests/{id}/decision': {
+        post: {
+          tags: ['patient'],
+          summary: 'Применить или отклонить запрос пациента (отмена освобождает слот и запускает поиск кандидата)',
+          parameters: [roleHeader, { name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+          requestBody: jsonBody({ type: 'object', required: ['action'], properties: { action: { type: 'string', enum: ['approve', 'decline'] }, note: { type: 'string' } } }),
           responses: responses({ type: 'object' }),
         },
       },

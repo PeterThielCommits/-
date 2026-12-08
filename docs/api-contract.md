@@ -451,14 +451,50 @@ X-Export-Columns: 16
 `simulate` дополнительно отдаёт `delta.interval` — коридор P10–P90 прироста визитов
 (парный бутстрэп, 300 итераций, seed 42). При нулевом покрытии интервал строго нулевой.
 
-### 2.24 Служебные (только `tech_admin` / `ops_director`)
+### 2.24 Заголовки, лимиты и паспорт сервиса
+
+Каждый ответ (страницы и API) содержит:
+
+```
+x-request-id: 99f35905-46eb-4eb8-9c95-c8de334ffea6
+x-content-type-options: nosniff
+referrer-policy: strict-origin-when-cross-origin
+permissions-policy: camera=(), microphone=(), geolocation=()
+strict-transport-security: max-age=31536000; includeSubDomains   # только production
+```
+
+Переданный клиентом `x-request-id` сохраняется (трассировка через прокси), иначе генерируется UUID.
+
+Изменяющие запросы к `/simulate`, `/recommendations/**`, `/outreach/**`, `/admin/**`
+ограничены **30 запросами в минуту** на клиента и семейство маршрутов (скользящее окно):
+
+```
+x-ratelimit-limit: 30
+x-ratelimit-remaining: 27
+x-ratelimit-reset: 1765176000
+```
+
+При превышении — `429 rate_limited` с `retry-after` и тем же конвертом ошибки:
+
+```json
+{ "error": { "code": "rate_limited", "message": "Слишком много изменяющих запросов. Повторите через 12 с.",
+             "request_id": "…", "retry_after_seconds": 12 } }
+```
+
+Чтение не лимитируется: дашборд остаётся доступным даже во время «шторма» мутаций.
+
+`GET /meta` дополнительно отдаёт блок `service` — «паспорт сервиса» для интеграторов:
+`documented_paths` (считается из живого OpenAPI-спека), `tags`, `languages`, `exports`,
+`read_only_routes`, `request_id_header` и правило `rate_limit`.
+
+### 2.25 Служебные (только `tech_admin` / `ops_director`)
 
 | Метод | Эндпоинт | Назначение |
 |---|---|---|
 | `POST` | `/admin/seed` `{force?: boolean}` | перегенерация датасета (идемпотентно) |
 | `POST` | `/admin/ml` `{enabled: boolean}` | включить/отключить ML для демонстрации деградации |
 
-### 2.25 Кеширование
+### 2.26 Кеширование
 
 Тяжёлые агрегаты (`/data-quality`, 10 SQL-проверок) кешируются не более чем на **2 секунды**
 (`src/lib/cache.ts`, жёсткий предел TTL — 3 с). Любая мутация (решение по рекомендации, обзвон,

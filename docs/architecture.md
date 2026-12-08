@@ -66,6 +66,10 @@ ErrorState, Skeleton…), `components/charts.tsx` (Recharts-обёртки с р
 `components/saved-views.tsx` (наборы фильтров в localStorage),
 `components/demo-tour.tsx` (гид из 6 шагов).
 
+На границе приложения работает `src/middleware.ts`: `x-request-id`, защитные заголовки и
+лимит на мутации (30/мин, `src/lib/rate-limit.ts`). Middleware не читает БД и не блокирует
+чтение — он не может уронить дашборд.
+
 **Принципы UI**, зашитые в компоненты, а не в договорённости:
 
 * числитель/знаменатель/период/формула всегда доступны в подсказке KPI;
@@ -284,7 +288,7 @@ services/optimizer      эталонная спецификация движка
 data/synthetic          CSV-датасет и meta.json
 docs                    эта документация
 scripts                 verify.sh (полная проверка), хелперы
-tests                   приёмочные тесты AT-01…AT-16
+tests                   приёмочные тесты AT-01…AT-18
 infra                   Dockerfile
 ```
 

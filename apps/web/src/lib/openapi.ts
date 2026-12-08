@@ -482,6 +482,60 @@ export function buildOpenApiSpec(baseUrl = 'http://localhost:3000') {
           },
         },
       },
+      '/search': {
+        get: {
+          tags: ['navigation'],
+          summary: 'Единый поиск по платформе (питает командную палитру ⌘K)',
+          description:
+            'Ищет экраны, действия, записи, заявки листа ожидания, рекомендации, филиалы и ' +
+            'специальности. Пустой q отдаёт «быстрый переход». Каждый результат содержит готовую ссылку.',
+          parameters: [
+            {
+              name: 'q',
+              in: 'query',
+              required: false,
+              description: 'Строка поиска (номер записи, пациента, заявки, название экрана)',
+              schema: { type: 'string', maxLength: 64 },
+            },
+          ],
+          responses: responses({ type: 'object' }),
+        },
+      },
+      '/simulate': {
+        post: {
+          tags: ['decisions'],
+          summary: 'Симулятор сценариев: что если охватить напоминанием N % записей',
+          description:
+            'Детерминированный расчёт ожидаемого потока теми же коэффициентами модели, что и прогноз ' +
+            'неявки. Ничего не меняет в базе. Возвращает базовый и планируемый сценарий по дням, ' +
+            'эффект в визитах и минутах, обслуживание листа ожидания и риск перегрузки.',
+          parameters: [...filterParams],
+          requestBody: jsonBody(
+            {
+              type: 'object',
+              properties: {
+                reminders_pct: { type: 'integer', minimum: 0, maximum: 100, default: 0 },
+                overbooking_pct: { type: 'integer', minimum: 0, maximum: 20, default: 0 },
+                extra_shifts: { type: 'integer', minimum: 0, maximum: 10, default: 0 },
+                target: { type: 'string', enum: ['high_risk', 'unconfirmed'], default: 'high_risk' },
+              },
+            },
+            'Пустое тело = базовый сценарий',
+          ),
+          responses: responses({ type: 'object' }),
+        },
+      },
+      '/report/weekly': {
+        get: {
+          tags: ['report'],
+          summary: 'Операционный отчёт недели для руководителя (данные для печати/PDF)',
+          description:
+            'Поток за 7 дней, риск неявок, прогноз спроса, решения по рекомендациям, качество данных, ' +
+            'паспорт модели и список действий. Текст «главное за неделю» — детерминированный суммаризатор.',
+          parameters: [...filterParams],
+          responses: responses({ type: 'object' }),
+        },
+      },
       '/admin/seed': {
         post: {
           tags: ['admin'],

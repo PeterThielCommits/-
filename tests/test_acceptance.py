@@ -1,4 +1,4 @@
-"""Приёмочные тесты MEDFLOW INTELLIGENCE (AT-01 … AT-12).
+"""Приёмочные тесты MEDFLOW INTELLIGENCE (AT-01 … AT-14).
 
 Каждый тест соответствует пункту приёмочного сценария из ТЗ. Тесты работают через публичный
 HTTP API — то есть проверяют ровно то, что видит жюри, а не внутренние функции.
@@ -366,7 +366,18 @@ def test_at11_ui_is_responsive_and_accessible():
     assert any(token in html for token in ("md:", "lg:", "xl:"))
 
     # Экраны доступны и отдают 200 (6–7 обязательных экранов + API-контракт).
-    for path in ["/", "/appointments", "/forecast", "/capacity", "/recommendations", "/outreach", "/audit", "/model"]:
+    for path in [
+        "/",
+        "/appointments",
+        "/forecast",
+        "/capacity",
+        "/recommendations",
+        "/outreach",
+        "/audit",
+        "/model",
+        "/simulator",
+        "/report",
+    ]:
         response = requests.get(f"{BASE_URL}{path}", timeout=TIMEOUT)
         assert response.status_code == 200, f"{path} → {response.status_code}"
 
@@ -401,3 +412,53 @@ def test_at12_fresh_clone_setup_is_documented():
     health = api_get("/health")
     assert health["dataset"]["seed"] == 42
     assert health["dataset"]["demo_now"].startswith("2026-12-07")
+
+
+def test_at13_scenario_simulator_is_read_only():
+    """AT-13: симулятор сценариев — только расчёт: данные не меняются, ввод валидируется."""
+    before = api_get("/appointments", params={"page": 1, "pageSize": 1})["pagination"]["total"]
+
+    base = api_get("/simulate", params={}) if False else None  # POST ниже: GET не поддерживается
+    response = post("/simulate", json={})
+    assert response.status_code == 200, response.text[:300]
+    baseline = payload(response)
+    assert len(baseline["days"]) == 7, "горизонт симулятора должен быть 7 дней"
+    assert baseline["baseline"]["expected_attended"] + baseline["baseline"]["expected_no_show"] > 0
+    assert baseline["meta"]["model_version"], "симулятор обязан указывать версию модели"
+
+    scenario = payload(post("/simulate", json={"reminders_pct": 60, "target": "high_risk"}))
+    assert scenario["delta"]["attended_visits"] >= 0
+    assert scenario["delta"]["saved_minutes"] >= 0
+    assert scenario["population"]["covered"] <= scenario["population"]["target_size"]
+    assert scenario["delta"]["attended_pct"] >= 0
+
+    after = api_get("/appointments", params={"page": 1, "pageSize": 1})["pagination"]["total"]
+    assert after == before, "симулятор изменил данные"
+
+    invalid = post("/simulate", json={"reminders_pct": 900})
+    assert invalid.status_code == 400
+    assert invalid.json()["error"]["code"] == "validation_error"
+
+
+def test_at14_search_and_weekly_report_are_consistent():
+    """AT-14: единый поиск находит записи, а отчёт недели согласован с дашбордом."""
+    listing = api_get("/appointments", params={"scope": "upcoming", "pageSize": 1})["items"]
+    if not listing:
+        pytest.skip("нет записей для поиска")
+    appointment_id = listing[0]["appointment_id"]
+
+    found = api_get("/search", params={"q": appointment_id})
+    assert found["total"] >= 1, "поиск не нашёл запись по номеру"
+    assert all(item["href"].startswith("/") for group in found["groups"] for item in group["items"])
+
+    quick = api_get("/search", params={"q": ""})
+    assert quick["total"] >= 8, "пустой запрос должен давать быстрый переход"
+
+    dashboard = api_get("/dashboard/summary")
+    report = api_get("/report/weekly")
+    appointments_kpi = next((kpi for kpi in dashboard["kpis"] if kpi["key"] == "appointments"), None)
+    assert appointments_kpi is not None
+    assert report["week"]["appointments"] == appointments_kpi["numerator"], "отчёт и дашборд расходятся"
+    assert len(report["headline"]) == 4
+    assert report["actions"], "отчёт обязан содержать действия на следующую неделю"
+    assert report["model"]["version"], "отчёт обязан содержать паспорт модели"

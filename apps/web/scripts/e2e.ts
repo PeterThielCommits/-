@@ -49,6 +49,18 @@ async function api<T = any>(
   return { status: response.status, data: (raw?.data ?? raw) as T, ms, raw };
 }
 
+async function postApi(path: string, body: unknown) {
+  const started = performance.now();
+  const response = await fetch(`${BASE}/api/v1${path}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  const json = await response.json();
+  if (!response.ok) throw new Error(`POST ${path} -> HTTP ${response.status}: ${JSON.stringify(json).slice(0, 300)}`);
+  return { data: json.data ?? json, ms: Math.round(performance.now() - started), status: response.status };
+}
+
 async function section(name: string, run: () => Promise<void>) {
   console.log(`\n${name}`);
   try {
@@ -224,7 +236,8 @@ async function main() {
     timings.push({ name: 'GET /data-quality', ms: quality.ms });
     check('no critical integrity failures', quality.data.summary.failed === 0, JSON.stringify(quality.data.summary));
     const spec = await api('/openapi.json');
-    check('OpenAPI document available', spec.status === 200 && Object.keys(spec.data.paths ?? {}).length >= 15);
+    const pathCount = Object.keys(spec.data.paths ?? {}).length;
+    check('OpenAPI document available', spec.status === 200 && pathCount >= 24, `${pathCount} paths`);
     const bad = await fetch(`${BASE}/api/v1/appointments?page=0`);
     const badBody = await bad.json();
     check(
@@ -262,6 +275,80 @@ async function main() {
     check(
       'unknown export entity is a documented 400',
       unknown.status === 400 && unknownBody?.error?.code === 'validation_error',
+    );
+  });
+
+
+  await section('10. Search, simulator and weekly report', async () => {
+    // --- единый поиск (питает палитру ⌘K) ------------------------------------------------
+    const search = await api('/search?q=APT-0140');
+    timings.push({ name: 'GET /search', ms: search.ms });
+    check('search responds < 1 s', search.ms < 1_000, `${search.ms} ms`);
+    check('search finds an appointment by id', search.data.total >= 1, `total=${search.data.total}`);
+    const searchItems = (search.data.groups ?? []).flatMap((group: any) => group.items ?? []);
+    check('search results carry ready-to-use links', searchItems.length > 0 && searchItems.every((item: any) => String(item.href).startsWith('/')));
+    const quick = await api('/search?q=');
+    check('empty query returns quick navigation', (quick.data.groups ?? []).length >= 2 && quick.data.total >= 8, `total=${quick.data.total}`);
+
+    // --- симулятор сценариев -------------------------------------------------------------
+    const before = await api('/appointments?page=1&page_size=1');
+    const baseline = await postApi('/simulate', {});
+    timings.push({ name: 'POST /simulate (baseline)', ms: baseline.ms });
+    check('simulator answers < 2 s', baseline.ms < 2_000, `${baseline.ms} ms`);
+    const base = baseline.data.baseline ?? {};
+    check(
+      'baseline splits scored appointments into attended and no-show',
+      Math.abs((base.expected_attended ?? 0) + (base.expected_no_show ?? 0) - (baseline.data.population?.future_appointments ?? 0)) < 0.5,
+    );
+    check('baseline covers the 7-day horizon', (baseline.data.days ?? []).length === 7, `${(baseline.data.days ?? []).length} days`);
+
+    const scenario = await postApi('/simulate', { reminders_pct: 60, target: 'high_risk' });
+    check(
+      'raising reminder coverage increases expected attendance',
+      (scenario.data.delta?.attended_visits ?? 0) > 0,
+      String(scenario.data.delta?.attended_visits),
+    );
+    check('scenario frees doctor minutes', (scenario.data.delta?.saved_minutes ?? 0) > 0, String(scenario.data.delta?.saved_minutes));
+    check('scenario serves the waitlist', scenario.data.scenario?.waitlist_served > 0, String(scenario.data.scenario?.waitlist_served));
+    check(
+      'scenario reports overload honestly',
+      typeof scenario.data.scenario?.overload_days === 'number' && scenario.data.scenario?.overload_days >= 0,
+    );
+    const after = await api('/appointments?page=1&page_size=1');
+    check(
+      'simulation is read-only (dataset unchanged)',
+      before.data.pagination?.total === after.data.pagination?.total,
+      `${before.data.pagination?.total} -> ${after.data.pagination?.total}`,
+    );
+    const invalid = await fetch(`${BASE}/api/v1/simulate`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ reminders_pct: 900 }),
+    });
+    const invalidBody = await invalid.json();
+    check(
+      'out-of-range scenario input is a documented 400',
+      invalid.status === 400 && invalidBody?.error?.code === 'validation_error',
+    );
+
+    // --- недельный отчёт ----------------------------------------------------------------
+    const dash = await api('/dashboard/summary');
+    const report = await api('/report/weekly');
+    timings.push({ name: 'GET /report/weekly', ms: report.ms });
+    check('weekly report responds < 3 s', report.ms < 3_000, `${report.ms} ms`);
+    check('report has four headline metrics', (report.data.headline ?? []).length === 4);
+    check(
+      'report numbers match the dashboard',
+      report.data.week?.appointments === dash.data.kpis?.find((k: any) => k.key === 'appointments')?.numerator,
+      `${report.data.week?.appointments} vs ${dash.data.kpis?.find((k: any) => k.key === 'appointments')?.numerator}`,
+    );
+    check('report lists next-week actions', (report.data.actions ?? []).length >= 1);
+    check('report states its data sources', (report.data.sources ?? []).length >= 3);
+    check('report carries the model passport', typeof report.data.model?.version === 'string');
+    const spec = await api('/openapi.json');
+    check(
+      'OpenAPI documents the new endpoints',
+      ['/search', '/simulate', '/report/weekly'].every((path) => Boolean(spec.data.paths?.[path])),
     );
   });
 

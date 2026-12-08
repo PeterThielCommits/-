@@ -146,6 +146,14 @@ export const SEARCH_SCREENS: SearchItem[] = [
     keywords: 'мощность capacity слоты загрузка врачи кабинеты',
   },
   {
+    id: 'screen:plan',
+    type: 'screen',
+    title: 'План смен',
+    subtitle: 'Спрос в минутах против мощности: где не хватает смен и слотов',
+    href: '/plan',
+    keywords: 'план смен мощность дефицит staffing plan capacity',
+  },
+  {
     id: 'screen:recommendations',
     type: 'screen',
     title: 'Рекомендации',

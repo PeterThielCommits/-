@@ -349,7 +349,13 @@ export default function SimulatorPage() {
                 <MetricCard
                   label="Дополнительные визиты"
                   value={`${delta!.attended_visits > 0 ? '+' : ''}${delta!.attended_visits}`}
-                  hint={`${delta!.attended_pct} % к базовому потоку · ожидаемо ${data.scenario.expected_attended} из ${data.population.future_appointments}`}
+                  hint={
+                    delta!.interval
+                      ? `${delta!.attended_pct} % к базовому потоку · 80 % интервал: ${delta!.interval.p10 > 0 ? '+' : ''}${
+                          delta!.interval.p10
+                        }…+${delta!.interval.p90} визитов`
+                      : `${delta!.attended_pct} % к базовому потоку · ожидаемо ${data.scenario.expected_attended} из ${data.population.future_appointments}`
+                  }
                   tone={positive ? 'good' : 'neutral'}
                 />
                 <MetricCard

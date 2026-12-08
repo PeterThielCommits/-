@@ -348,8 +348,44 @@ async function main() {
     const spec = await api('/openapi.json');
     check(
       'OpenAPI documents the new endpoints',
-      ['/search', '/simulate', '/report/weekly'].every((path) => Boolean(spec.data.paths?.[path])),
+      ['/search', '/simulate', '/report/weekly', '/plan/capacity'].every((path) => Boolean(spec.data.paths?.[path])),
     );
+
+    // --- коридор прироста в симуляторе ---------------------------------------------------
+    const interval = scenario.data.delta?.interval;
+    check('simulator reports a P10–P90 corridor', Boolean(interval), JSON.stringify(interval ?? null));
+    check(
+      'corridor is ordered and non-negative',
+      Boolean(interval) && interval.p10 >= 0 && interval.p10 <= interval.p50 && interval.p50 <= interval.p90,
+    );
+    check(
+      'corridor centre matches the point estimate',
+      Boolean(interval) && Math.abs(Number(interval.mean) - Number(scenario.data.delta?.attended_visits)) <= 3,
+      `${interval?.mean} vs ${scenario.data.delta?.attended_visits}`,
+    );
+    const zero = await postApi('/simulate', {});
+    check('no reminders means exactly zero gain', zero.data.delta?.interval?.p90 === 0 && zero.data.delta?.saved_minutes === 0);
+
+    // --- план смен -----------------------------------------------------------------------
+    const forecastNow = await api('/forecasts/demand');
+    const plan = await api('/plan/capacity');
+    timings.push({ name: 'GET /plan/capacity', ms: plan.ms });
+    check('shift plan responds < 3 s', plan.ms < 3_000, `${plan.ms} ms`);
+    check('shift plan covers exactly 7 days', (plan.data.days ?? []).length === 7);
+    check('every day has a status and no negative deficit', (plan.data.days ?? []).every((day: any) => ['ok', 'tight', 'deficit'].includes(day.status) && day.slot_gap >= 0));
+    check(
+      'plan totals equal the sum of its days',
+      plan.data.summary?.slots_needed === (plan.data.days ?? []).reduce((sum: number, day: any) => sum + day.slot_gap, 0),
+    );
+    check(
+      'plan visits match the demand forecast',
+      Math.abs((plan.data.summary?.demand_visits ?? 0) - (forecastNow.data.totals?.forecast ?? 0)) <= 10,
+      `${plan.data.summary?.demand_visits} vs ${forecastNow.data.totals?.forecast}`,
+    );
+    check('plan names its assumptions', (plan.data.assumptions ?? []).length >= 3);
+    const badPlan = await fetch(`${BASE}/api/v1/plan/capacity?days=14`);
+    const badPlanBody = await badPlan.json();
+    check('unsupported plan horizon is a documented 400', badPlan.status === 400 && badPlanBody?.error?.code === 'validation_error');
   });
 
   console.log('\nLatency:');

@@ -178,7 +178,7 @@ export function buildOpenApiSpec(baseUrl = 'http://localhost:3000') {
       '/meta': {
         get: {
           tags: ['system'],
-          summary: 'Справочники: филиалы, специальности, роли, пороги',
+          summary: 'Справочники и паспорт сервиса: филиалы, специальности, роли, лимиты',
           responses: responses({ type: 'object' }),
         },
       },

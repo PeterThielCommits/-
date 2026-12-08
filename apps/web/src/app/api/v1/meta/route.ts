@@ -10,12 +10,19 @@ import {
   permissionsOf,
 } from '@/core/config';
 import { artifactDiagnostics } from '@/core/model';
+import { buildOpenApiSpec, API_VERSION } from '@/lib/openapi';
+import { WRITE_LIMIT, WRITE_WINDOW_MS } from '@/lib/rate-limit';
 import { addDays } from '@/lib/time';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-/** GET /api/v1/meta — reference data for filters, roles and the platform header. */
+/**
+ * GET /api/v1/meta — справочники для фильтров, роли и «паспорт сервиса».
+ *
+ * Блок `service` появился для интеграторов и жюри: версия API, число маршрутов (считается из
+ * самого OpenAPI-спека, а не вписано руками), состав контура и правило лимита на мутации.
+ */
 export const GET = route(async (request) => {
   await ensureReady();
   const db = await getDb();
@@ -84,6 +91,33 @@ export const GET = route(async (request) => {
     })),
     current_role: role,
     reasons: { reject: REJECTION_REASONS, accept: ACCEPT_REASONS },
+    service: (() => {
+      const spec = buildOpenApiSpec();
+      const paths = spec.paths as unknown as Record<string, Record<string, { tags?: readonly string[] }>>;
+      const tags = new Set<string>();
+      for (const path of Object.values(paths)) {
+        for (const operation of Object.values(path)) {
+          for (const tag of operation?.tags ?? []) tags.add(tag);
+        }
+      }
+      return {
+        api_version: API_VERSION,
+        openapi: '/api/v1/openapi.json',
+        docs: '/docs',
+        documented_paths: Object.keys(paths).length,
+        tags: [...tags].sort(),
+        languages: ['ru', 'kz'],
+        exports: ['csv', 'print-pdf'],
+        read_only_routes: ['/simulate', '/report/weekly', '/plan/capacity', '/search'],
+        request_id_header: 'x-request-id',
+        rate_limit: {
+          scope: 'мутации: симулятор, рекомендации, обзвон, админ',
+          requests: WRITE_LIMIT,
+          window_seconds: Math.round(WRITE_WINDOW_MS / 1000),
+          headers: ['retry-after', 'x-ratelimit-remaining', 'x-ratelimit-reset'],
+        },
+      };
+    })(),
     capabilities: {
       ml_enabled: ctx.mlEnabled,
       noshow_model: artifactDiagnostics().noshow_loaded,

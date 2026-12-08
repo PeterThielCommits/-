@@ -1,4 +1,4 @@
-"""Приёмочные тесты MEDFLOW INTELLIGENCE (AT-01 … AT-16).
+"""Приёмочные тесты MEDFLOW INTELLIGENCE (AT-01 … AT-18).
 
 Каждый тест соответствует пункту приёмочного сценария из ТЗ. Тесты работают через публичный
 HTTP API — то есть проверяют ровно то, что видит жюри, а не внутренние функции.
@@ -500,3 +500,49 @@ def test_at16_simulator_interval_is_honest():
     baseline = payload(post("/simulate", json={}))
     assert baseline["delta"]["interval"]["p90"] == 0, "без напоминаний прирост обязан быть нулевым"
     assert baseline["delta"]["saved_minutes"] == 0
+
+
+def test_at17_security_headers_and_request_ids():
+    """AT-17: каждый ответ помечен request-id и защитными заголовками."""
+    first = requests.get(BASE_URL, timeout=TIMEOUT)
+    second = requests.get(f"{BASE_URL}/appointments", timeout=TIMEOUT)
+    assert first.status_code == 200 and second.status_code == 200
+
+    for response in (first, second):
+        assert response.headers.get("x-request-id"), "нет x-request-id"
+        assert response.headers.get("x-content-type-options") == "nosniff"
+        assert response.headers.get("referrer-policy") == "strict-origin-when-cross-origin"
+        assert "camera=()" in (response.headers.get("permissions-policy") or "")
+
+    assert first.headers["x-request-id"] != second.headers["x-request-id"], "request-id повторяется"
+
+    # Свой идентификатор клиента уважается (трассировка через прокси).
+    custom = requests.get(f"{BASE_URL}/api/v1/health", headers={"x-request-id": "trace-at-17"}, timeout=TIMEOUT)
+    assert custom.status_code == 200
+    assert custom.headers.get("x-request-id") == "trace-at-17"
+
+    # Мутации отдают заголовки лимита, чтение — нет.
+    write = post("/simulate", json={})
+    assert write.status_code == 200
+    assert write.headers.get("x-ratelimit-remaining") is not None
+    assert write.headers.get("x-ratelimit-limit") == "30"
+    read = get("/health")
+    assert read.headers.get("x-ratelimit-remaining") is None
+
+
+def test_at18_service_passport_is_consistent():
+    """AT-18: «паспорт сервиса» не расходится с реальным OpenAPI и составом ролей."""
+    meta = api_get("/meta")
+    service = meta["service"]
+
+    spec = api_get("/openapi.json")
+    assert service["documented_paths"] == len(spec["paths"]), "meta и OpenAPI расходятся по числу маршрутов"
+    assert service["documented_paths"] >= 25
+
+    assert {role["code"] for role in meta["roles"]} == {"ops_director", "branch_manager", "coordinator", "tech_admin"}
+    assert service["languages"] == ["ru", "kz"]
+    assert "/simulate" in service["read_only_routes"]
+    assert service["rate_limit"]["requests"] > 0
+    assert service["rate_limit"]["window_seconds"] > 0
+    assert "/docs" in service["docs"]
+    assert meta["platform"]["dataset_version"]

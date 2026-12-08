@@ -388,6 +388,44 @@ async function main() {
     check('unsupported plan horizon is a documented 400', badPlan.status === 400 && badPlanBody?.error?.code === 'validation_error');
   });
 
+  await section('11. Production contour: headers, request ids, service passport', async () => {
+    const page = await fetch(`${BASE}/`);
+    check('pages answer 200', page.status === 200, `HTTP ${page.status}`);
+    check('every response carries x-request-id', Boolean(page.headers.get('x-request-id')));
+    check('security headers are set', page.headers.get('x-content-type-options') === 'nosniff' && page.headers.get('referrer-policy') === 'strict-origin-when-cross-origin');
+    check('permissions policy disables devices', (page.headers.get('permissions-policy') ?? '').includes('camera=()'));
+
+    const pageAgain = await fetch(`${BASE}/appointments`);
+    check('request ids are unique per request', pageAgain.headers.get('x-request-id') !== page.headers.get('x-request-id'));
+
+    const postRaw = () =>
+      fetch(`${BASE}/api/v1/simulate`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: '{}',
+      });
+    const firstWrite = await postRaw();
+    const secondWrite = await postRaw();
+    const firstRemaining = Number(firstWrite.headers.get('x-ratelimit-remaining'));
+    const secondRemaining = Number(secondWrite.headers.get('x-ratelimit-remaining'));
+    check(
+      'mutations expose rate-limit headers',
+      firstWrite.headers.get('x-ratelimit-limit') === '30' && Number.isFinite(firstRemaining),
+      `${firstRemaining}/${secondRemaining}`,
+    );
+    check('each mutation consumes exactly one token', secondRemaining === firstRemaining - 1, `${firstRemaining} -> ${secondRemaining}`);
+
+    const meta = await api('/meta');
+    const spec = await api('/openapi.json');
+    check(
+      'service passport matches the OpenAPI document',
+      meta.data.service?.documented_paths === Object.keys(spec.data.paths ?? {}).length,
+      `${meta.data.service?.documented_paths} vs ${Object.keys(spec.data.paths ?? {}).length}`,
+    );
+    check('service passport lists four demo roles', (meta.data.roles ?? []).length === 4);
+    check('service passport declares languages and read-only routes', (meta.data.service?.languages ?? []).includes('ru') && (meta.data.service?.read_only_routes ?? []).includes('/simulate'));
+  });
+
   console.log('\nLatency:');
   for (const timing of timings) console.log(`  ${timing.name.padEnd(34)} ${String(timing.ms).padStart(6)} ms`);
 

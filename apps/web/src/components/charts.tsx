@@ -437,3 +437,59 @@ export function FactorBars({
 export function formatSlotRange(start: string, end: string): string {
   return `${formatDateRu(start)} · ${formatTime(start)}–${formatTime(end)}`;
 }
+
+/* ------------------------------------------------------------------ scenarios ---- */
+
+/** Сравнение «базовый поток vs сценарий» по дням — основа экрана симулятора. */
+export function ScenarioChart({
+  data,
+  height = 260,
+}: {
+  data: Array<{ date: string; baseline: number; scenario: number; freeMinutes: number }>;
+  height?: number;
+}) {
+  return (
+    <div style={{ height }} role="img" aria-label="Ожидаемые визиты по дням: базовый сценарий и планируемый">
+      <ResponsiveContainer width="100%" height="100%">
+        <ComposedChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -22 }}>
+          <CartesianGrid stroke={GRID} vertical={false} />
+          <XAxis
+            dataKey="date"
+            tick={AXIS}
+            tickFormatter={(value: string) => `${value.slice(8)}.${value.slice(5, 7)}`}
+            axisLine={false}
+            tickLine={false}
+          />
+          <YAxis tick={AXIS} axisLine={false} tickLine={false} width={44} />
+          <Tooltip
+            cursor={{ fill: 'rgba(13,148,136,0.06)' }}
+            content={({ active, payload, label }) => {
+              if (!active || !payload?.length) return null;
+              const point = payload[0].payload as { baseline: number; scenario: number; freeMinutes: number };
+              return (
+                <TooltipBox
+                  label={formatDateRu(String(label))}
+                  rows={[
+                    { name: 'Базовый поток', value: String(point.baseline), color: '#94a3b8' },
+                    { name: 'Сценарий', value: String(point.scenario), color: '#0d9488' },
+                    { name: 'Свободно, мин', value: String(point.freeMinutes), color: '#f59e0b' },
+                  ]}
+                />
+              );
+            }}
+          />
+          <Legend
+            verticalAlign="top"
+            height={22}
+            iconType="circle"
+            iconSize={7}
+            formatter={(value) => <span className="text-[10px] text-ink-muted">{value}</span>}
+          />
+          <Bar dataKey="baseline" name="Базовый поток" fill="#cbd5e1" radius={[3, 3, 0, 0]} maxBarSize={22} />
+          <Bar dataKey="scenario" name="С ожидаемым эффектом" fill="#0d9488" radius={[3, 3, 0, 0]} maxBarSize={22} />
+          <Line type="monotone" dataKey="freeMinutes" name="Свободные минуты" stroke="#f59e0b" strokeWidth={1.6} dot={false} />
+        </ComposedChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}

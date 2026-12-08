@@ -284,7 +284,7 @@ services/optimizer      эталонная спецификация движка
 data/synthetic          CSV-датасет и meta.json
 docs                    эта документация
 scripts                 verify.sh (полная проверка), хелперы
-tests                   приёмочные тесты AT-01…AT-14
+tests                   приёмочные тесты AT-01…AT-16
 infra                   Dockerfile
 ```
 

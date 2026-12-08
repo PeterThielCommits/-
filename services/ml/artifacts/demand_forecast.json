@@ -1,0 +1,1574 @@
+{
+  "model_version": "demand-v1.0.0",
+  "artifact_schema_version": 1,
+  "trained_at": "2026-12-07T15:47:19+00:00",
+  "target": {
+    "definition": "Количество запланированных приёмов за календарный день в разрезе (филиал, специальность)",
+    "note": "Учитываются все созданные записи на день (включая последующие отмены/неявки) — это мера спроса на слоты."
+  },
+  "horizon_days": 7,
+  "anchor_date": "2026-12-07",
+  "data_cutoff": "2026-12-07",
+  "method_selected": "seasonal_naive_weekday",
+  "method_selected_label": "Сезонный наивный (среднее по дню недели за 4 недели)",
+  "beats_baseline": true,
+  "comparison": [
+    {
+      "method": "moving_average_7",
+      "label": "Скользящее среднее (7 дней)",
+      "role": "baseline",
+      "wape": 0.4863,
+      "mae": 3.9033,
+      "n": 294
+    },
+    {
+      "method": "seasonal_naive_weekday",
+      "label": "Сезонный наивный (среднее по дню недели за 4 недели)",
+      "role": "candidate",
+      "wape": 0.1428,
+      "mae": 1.1463,
+      "n": 294
+    },
+    {
+      "method": "gradient_boosting",
+      "label": "Градиентный бустинг (календарь + лаги)",
+      "role": "candidate",
+      "wape": 0.1675,
+      "mae": 1.345,
+      "n": 294
+    }
+  ],
+  "backtest": {
+    "from": "2026-11-24",
+    "to": "2026-12-07",
+    "days": 14,
+    "series": 21,
+    "rows": 294,
+    "by_date": [
+      {
+        "date": "2026-11-24",
+        "actual": 211,
+        "moving_average_7": 162.57,
+        "seasonal_naive_weekday": 218.25,
+        "gradient_boosting": 211.21
+      },
+      {
+        "date": "2026-11-25",
+        "actual": 223,
+        "moving_average_7": 162.71,
+        "seasonal_naive_weekday": 222.75,
+        "gradient_boosting": 214.23
+      },
+      {
+        "date": "2026-11-26",
+        "actual": 223,
+        "moving_average_7": 163.86,
+        "seasonal_naive_weekday": 219.0,
+        "gradient_boosting": 214.11
+      },
+      {
+        "date": "2026-11-27",
+        "actual": 211,
+        "moving_average_7": 164.0,
+        "seasonal_naive_weekday": 212.25,
+        "gradient_boosting": 202.93
+      },
+      {
+        "date": "2026-11-28",
+        "actual": 80,
+        "moving_average_7": 165.71,
+        "seasonal_naive_weekday": 75.25,
+        "gradient_boosting": 76.09
+      },
+      {
+        "date": "2026-11-29",
+        "actual": 0,
+        "moving_average_7": 166.14,
+        "seasonal_naive_weekday": 0.0,
+        "gradient_boosting": 0.58
+      },
+      {
+        "date": "2026-11-30",
+        "actual": 227,
+        "moving_average_7": 166.14,
+        "seasonal_naive_weekday": 223.75,
+        "gradient_boosting": 220.48
+      },
+      {
+        "date": "2026-12-01",
+        "actual": 222,
+        "moving_average_7": 167.86,
+        "seasonal_naive_weekday": 218.25,
+        "gradient_boosting": 216.34
+      },
+      {
+        "date": "2026-12-02",
+        "actual": 222,
+        "moving_average_7": 169.43,
+        "seasonal_naive_weekday": 222.75,
+        "gradient_boosting": 210.74
+      },
+      {
+        "date": "2026-12-03",
+        "actual": 229,
+        "moving_average_7": 169.29,
+        "seasonal_naive_weekday": 219.0,
+        "gradient_boosting": 209.96
+      },
+      {
+        "date": "2026-12-04",
+        "actual": 200,
+        "moving_average_7": 170.14,
+        "seasonal_naive_weekday": 212.25,
+        "gradient_boosting": 203.4
+      },
+      {
+        "date": "2026-12-05",
+        "actual": 77,
+        "moving_average_7": 168.57,
+        "seasonal_naive_weekday": 75.25,
+        "gradient_boosting": 80.88
+      },
+      {
+        "date": "2026-12-06",
+        "actual": 0,
+        "moving_average_7": 168.14,
+        "seasonal_naive_weekday": 0.0,
+        "gradient_boosting": -0.18
+      },
+      {
+        "date": "2026-12-07",
+        "actual": 235,
+        "moving_average_7": 168.14,
+        "seasonal_naive_weekday": 223.75,
+        "gradient_boosting": 220.39
+      }
+    ]
+  },
+  "series": [
+    {
+      "branch_id": "BR-ALM-01",
+      "specialty": "cardiology",
+      "avg_daily_28d": 5.21,
+      "last_7d_mean": 5.14,
+      "residual_std": 0.8,
+      "weekday_means": {
+        "1": 7.75,
+        "2": 6.75,
+        "3": 7.0,
+        "4": 8.25,
+        "5": 6.75,
+        "6": 0.0
+      },
+      "forecast": [
+        {
+          "date": "2026-12-08",
+          "yhat": 6.75,
+          "baseline": 5.14,
+          "lower": 5.73,
+          "upper": 7.77
+        },
+        {
+          "date": "2026-12-09",
+          "yhat": 7.0,
+          "baseline": 5.14,
+          "lower": 5.98,
+          "upper": 8.02
+        },
+        {
+          "date": "2026-12-10",
+          "yhat": 8.25,
+          "baseline": 5.14,
+          "lower": 7.23,
+          "upper": 9.27
+        },
+        {
+          "date": "2026-12-11",
+          "yhat": 6.75,
+          "baseline": 5.14,
+          "lower": 5.73,
+          "upper": 7.77
+        },
+        {
+          "date": "2026-12-12",
+          "yhat": 0.0,
+          "baseline": 5.14,
+          "lower": 0.0,
+          "upper": 1.02
+        },
+        {
+          "date": "2026-12-13",
+          "yhat": 0.0,
+          "baseline": 0.0,
+          "lower": 0.0,
+          "upper": 1.02
+        },
+        {
+          "date": "2026-12-14",
+          "yhat": 7.75,
+          "baseline": 5.14,
+          "lower": 6.73,
+          "upper": 8.77
+        }
+      ]
+    },
+    {
+      "branch_id": "BR-ALM-01",
+      "specialty": "dermatology",
+      "avg_daily_28d": 6.29,
+      "last_7d_mean": 6.14,
+      "residual_std": 2.681,
+      "weekday_means": {
+        "1": 7.75,
+        "2": 8.5,
+        "3": 9.5,
+        "4": 9.5,
+        "5": 8.75,
+        "6": 0.0
+      },
+      "forecast": [
+        {
+          "date": "2026-12-08",
+          "yhat": 8.5,
+          "baseline": 6.14,
+          "lower": 5.07,
+          "upper": 11.93
+        },
+        {
+          "date": "2026-12-09",
+          "yhat": 9.5,
+          "baseline": 6.14,
+          "lower": 6.07,
+          "upper": 12.93
+        },
+        {
+          "date": "2026-12-10",
+          "yhat": 9.5,
+          "baseline": 6.14,
+          "lower": 6.07,
+          "upper": 12.93
+        },
+        {
+          "date": "2026-12-11",
+          "yhat": 8.75,
+          "baseline": 6.14,
+          "lower": 5.32,
+          "upper": 12.18
+        },
+        {
+          "date": "2026-12-12",
+          "yhat": 0.0,
+          "baseline": 6.14,
+          "lower": 0.0,
+          "upper": 3.43
+        },
+        {
+          "date": "2026-12-13",
+          "yhat": 0.0,
+          "baseline": 0.0,
+          "lower": 0.0,
+          "upper": 3.43
+        },
+        {
+          "date": "2026-12-14",
+          "yhat": 7.75,
+          "baseline": 6.14,
+          "lower": 4.32,
+          "upper": 11.18
+        }
+      ]
+    },
+    {
+      "branch_id": "BR-ALM-01",
+      "specialty": "endocrinology",
+      "avg_daily_28d": 6.54,
+      "last_7d_mean": 6.29,
+      "residual_std": 1.008,
+      "weekday_means": {
+        "1": 9.25,
+        "2": 8.75,
+        "3": 9.0,
+        "4": 9.25,
+        "5": 9.5,
+        "6": 0.0
+      },
+      "forecast": [
+        {
+          "date": "2026-12-08",
+          "yhat": 8.75,
+          "baseline": 6.29,
+          "lower": 7.46,
+          "upper": 10.04
+        },
+        {
+          "date": "2026-12-09",
+          "yhat": 9.0,
+          "baseline": 6.29,
+          "lower": 7.71,
+          "upper": 10.29
+        },
+        {
+          "date": "2026-12-10",
+          "yhat": 9.25,
+          "baseline": 6.29,
+          "lower": 7.96,
+          "upper": 10.54
+        },
+        {
+          "date": "2026-12-11",
+          "yhat": 9.5,
+          "baseline": 6.29,
+          "lower": 8.21,
+          "upper": 10.79
+        },
+        {
+          "date": "2026-12-12",
+          "yhat": 0.0,
+          "baseline": 6.29,
+          "lower": 0.0,
+          "upper": 1.29
+        },
+        {
+          "date": "2026-12-13",
+          "yhat": 0.0,
+          "baseline": 0.0,
+          "lower": 0.0,
+          "upper": 1.29
+        },
+        {
+          "date": "2026-12-14",
+          "yhat": 9.25,
+          "baseline": 6.29,
+          "lower": 7.96,
+          "upper": 10.54
+        }
+      ]
+    },
+    {
+      "branch_id": "BR-ALM-01",
+      "specialty": "neurology",
+      "avg_daily_28d": 4.18,
+      "last_7d_mean": 3.29,
+      "residual_std": 1.748,
+      "weekday_means": {
+        "1": 4.5,
+        "2": 5.75,
+        "3": 5.25,
+        "4": 5.0,
+        "5": 5.0,
+        "6": 3.75
+      },
+      "forecast": [
+        {
+          "date": "2026-12-08",
+          "yhat": 5.75,
+          "baseline": 3.29,
+          "lower": 3.51,
+          "upper": 7.99
+        },
+        {
+          "date": "2026-12-09",
+          "yhat": 5.25,
+          "baseline": 3.29,
+          "lower": 3.01,
+          "upper": 7.49
+        },
+        {
+          "date": "2026-12-10",
+          "yhat": 5.0,
+          "baseline": 3.29,
+          "lower": 2.76,
+          "upper": 7.24
+        },
+        {
+          "date": "2026-12-11",
+          "yhat": 5.0,
+          "baseline": 3.29,
+          "lower": 2.76,
+          "upper": 7.24
+        },
+        {
+          "date": "2026-12-12",
+          "yhat": 3.75,
+          "baseline": 3.29,
+          "lower": 1.51,
+          "upper": 5.99
+        },
+        {
+          "date": "2026-12-13",
+          "yhat": 0.0,
+          "baseline": 0.0,
+          "lower": 0.0,
+          "upper": 2.24
+        },
+        {
+          "date": "2026-12-14",
+          "yhat": 4.5,
+          "baseline": 3.29,
+          "lower": 2.26,
+          "upper": 6.74
+        }
+      ]
+    },
+    {
+      "branch_id": "BR-ALM-01",
+      "specialty": "pediatrics",
+      "avg_daily_28d": 12.79,
+      "last_7d_mean": 12.14,
+      "residual_std": 5.21,
+      "weekday_means": {
+        "1": 13.25,
+        "2": 17.75,
+        "3": 17.5,
+        "4": 17.5,
+        "5": 11.75,
+        "6": 11.75
+      },
+      "forecast": [
+        {
+          "date": "2026-12-08",
+          "yhat": 17.75,
+          "baseline": 12.14,
+          "lower": 11.08,
+          "upper": 24.42
+        },
+        {
+          "date": "2026-12-09",
+          "yhat": 17.5,
+          "baseline": 12.14,
+          "lower": 10.83,
+          "upper": 24.17
+        },
+        {
+          "date": "2026-12-10",
+          "yhat": 17.5,
+          "baseline": 12.14,
+          "lower": 10.83,
+          "upper": 24.17
+        },
+        {
+          "date": "2026-12-11",
+          "yhat": 11.75,
+          "baseline": 12.14,
+          "lower": 5.08,
+          "upper": 18.42
+        },
+        {
+          "date": "2026-12-12",
+          "yhat": 11.75,
+          "baseline": 12.14,
+          "lower": 5.08,
+          "upper": 18.42
+        },
+        {
+          "date": "2026-12-13",
+          "yhat": 0.0,
+          "baseline": 0.0,
+          "lower": 0.0,
+          "upper": 6.67
+        },
+        {
+          "date": "2026-12-14",
+          "yhat": 13.25,
+          "baseline": 12.14,
+          "lower": 6.58,
+          "upper": 19.92
+        }
+      ]
+    },
+    {
+      "branch_id": "BR-ALM-01",
+      "specialty": "therapy",
+      "avg_daily_28d": 15.43,
+      "last_7d_mean": 16.14,
+      "residual_std": 2.777,
+      "weekday_means": {
+        "1": 19.75,
+        "2": 19.5,
+        "3": 19.0,
+        "4": 21.5,
+        "5": 20.5,
+        "6": 7.75
+      },
+      "forecast": [
+        {
+          "date": "2026-12-08",
+          "yhat": 19.5,
+          "baseline": 16.14,
+          "lower": 15.95,
+          "upper": 23.05
+        },
+        {
+          "date": "2026-12-09",
+          "yhat": 19.0,
+          "baseline": 16.14,
+          "lower": 15.45,
+          "upper": 22.55
+        },
+        {
+          "date": "2026-12-10",
+          "yhat": 21.5,
+          "baseline": 16.14,
+          "lower": 17.95,
+          "upper": 25.05
+        },
+        {
+          "date": "2026-12-11",
+          "yhat": 20.5,
+          "baseline": 16.14,
+          "lower": 16.95,
+          "upper": 24.05
+        },
+        {
+          "date": "2026-12-12",
+          "yhat": 7.75,
+          "baseline": 16.14,
+          "lower": 4.2,
+          "upper": 11.3
+        },
+        {
+          "date": "2026-12-13",
+          "yhat": 0.0,
+          "baseline": 0.0,
+          "lower": 0.0,
+          "upper": 3.55
+        },
+        {
+          "date": "2026-12-14",
+          "yhat": 19.75,
+          "baseline": 16.14,
+          "lower": 16.2,
+          "upper": 23.3
+        }
+      ]
+    },
+    {
+      "branch_id": "BR-ALM-02",
+      "specialty": "cardiology",
+      "avg_daily_28d": 4.71,
+      "last_7d_mean": 5.29,
+      "residual_std": 1.483,
+      "weekday_means": {
+        "1": 7.25,
+        "2": 7.5,
+        "3": 7.0,
+        "4": 5.5,
+        "5": 5.75,
+        "6": 0.0
+      },
+      "forecast": [
+        {
+          "date": "2026-12-08",
+          "yhat": 7.5,
+          "baseline": 5.29,
+          "lower": 5.6,
+          "upper": 9.4
+        },
+        {
+          "date": "2026-12-09",
+          "yhat": 7.0,
+          "baseline": 5.29,
+          "lower": 5.1,
+          "upper": 8.9
+        },
+        {
+          "date": "2026-12-10",
+          "yhat": 5.5,
+          "baseline": 5.29,
+          "lower": 3.6,
+          "upper": 7.4
+        },
+        {
+          "date": "2026-12-11",
+          "yhat": 5.75,
+          "baseline": 5.29,
+          "lower": 3.85,
+          "upper": 7.65
+        },
+        {
+          "date": "2026-12-12",
+          "yhat": 0.0,
+          "baseline": 5.29,
+          "lower": 0.0,
+          "upper": 1.9
+        },
+        {
+          "date": "2026-12-13",
+          "yhat": 0.0,
+          "baseline": 0.0,
+          "lower": 0.0,
+          "upper": 1.9
+        },
+        {
+          "date": "2026-12-14",
+          "yhat": 7.25,
+          "baseline": 5.29,
+          "lower": 5.35,
+          "upper": 9.15
+        }
+      ]
+    },
+    {
+      "branch_id": "BR-ALM-02",
+      "specialty": "dermatology",
+      "avg_daily_28d": 5.07,
+      "last_7d_mean": 5.29,
+      "residual_std": 2.352,
+      "weekday_means": {
+        "1": 8.0,
+        "2": 6.5,
+        "3": 6.75,
+        "4": 7.75,
+        "5": 6.5,
+        "6": 0.0
+      },
+      "forecast": [
+        {
+          "date": "2026-12-08",
+          "yhat": 6.5,
+          "baseline": 5.29,
+          "lower": 3.49,
+          "upper": 9.51
+        },
+        {
+          "date": "2026-12-09",
+          "yhat": 6.75,
+          "baseline": 5.29,
+          "lower": 3.74,
+          "upper": 9.76
+        },
+        {
+          "date": "2026-12-10",
+          "yhat": 7.75,
+          "baseline": 5.29,
+          "lower": 4.74,
+          "upper": 10.76
+        },
+        {
+          "date": "2026-12-11",
+          "yhat": 6.5,
+          "baseline": 5.29,
+          "lower": 3.49,
+          "upper": 9.51
+        },
+        {
+          "date": "2026-12-12",
+          "yhat": 0.0,
+          "baseline": 5.29,
+          "lower": 0.0,
+          "upper": 3.01
+        },
+        {
+          "date": "2026-12-13",
+          "yhat": 0.0,
+          "baseline": 0.0,
+          "lower": 0.0,
+          "upper": 3.01
+        },
+        {
+          "date": "2026-12-14",
+          "yhat": 8.0,
+          "baseline": 5.29,
+          "lower": 4.99,
+          "upper": 11.01
+        }
+      ]
+    },
+    {
+      "branch_id": "BR-ALM-02",
+      "specialty": "neurology",
+      "avg_daily_28d": 3.5,
+      "last_7d_mean": 3.57,
+      "residual_std": 1.222,
+      "weekday_means": {
+        "1": 4.5,
+        "2": 3.5,
+        "3": 3.75,
+        "4": 4.5,
+        "5": 5.0,
+        "6": 3.25
+      },
+      "forecast": [
+        {
+          "date": "2026-12-08",
+          "yhat": 3.5,
+          "baseline": 3.57,
+          "lower": 1.94,
+          "upper": 5.06
+        },
+        {
+          "date": "2026-12-09",
+          "yhat": 3.75,
+          "baseline": 3.57,
+          "lower": 2.19,
+          "upper": 5.31
+        },
+        {
+          "date": "2026-12-10",
+          "yhat": 4.5,
+          "baseline": 3.57,
+          "lower": 2.94,
+          "upper": 6.06
+        },
+        {
+          "date": "2026-12-11",
+          "yhat": 5.0,
+          "baseline": 3.57,
+          "lower": 3.44,
+          "upper": 6.56
+        },
+        {
+          "date": "2026-12-12",
+          "yhat": 3.25,
+          "baseline": 3.57,
+          "lower": 1.69,
+          "upper": 4.81
+        },
+        {
+          "date": "2026-12-13",
+          "yhat": 0.0,
+          "baseline": 0.0,
+          "lower": 0.0,
+          "upper": 1.56
+        },
+        {
+          "date": "2026-12-14",
+          "yhat": 4.5,
+          "baseline": 3.57,
+          "lower": 2.94,
+          "upper": 6.06
+        }
+      ]
+    },
+    {
+      "branch_id": "BR-ALM-02",
+      "specialty": "pediatrics",
+      "avg_daily_28d": 12.79,
+      "last_7d_mean": 13.57,
+      "residual_std": 2.199,
+      "weekday_means": {
+        "1": 17.5,
+        "2": 14.25,
+        "3": 16.5,
+        "4": 13.5,
+        "5": 15.75,
+        "6": 12.0
+      },
+      "forecast": [
+        {
+          "date": "2026-12-08",
+          "yhat": 14.25,
+          "baseline": 13.57,
+          "lower": 11.44,
+          "upper": 17.06
+        },
+        {
+          "date": "2026-12-09",
+          "yhat": 16.5,
+          "baseline": 13.57,
+          "lower": 13.69,
+          "upper": 19.31
+        },
+        {
+          "date": "2026-12-10",
+          "yhat": 13.5,
+          "baseline": 13.57,
+          "lower": 10.69,
+          "upper": 16.31
+        },
+        {
+          "date": "2026-12-11",
+          "yhat": 15.75,
+          "baseline": 13.57,
+          "lower": 12.94,
+          "upper": 18.56
+        },
+        {
+          "date": "2026-12-12",
+          "yhat": 12.0,
+          "baseline": 13.57,
+          "lower": 9.19,
+          "upper": 14.81
+        },
+        {
+          "date": "2026-12-13",
+          "yhat": 0.0,
+          "baseline": 0.0,
+          "lower": 0.0,
+          "upper": 2.81
+        },
+        {
+          "date": "2026-12-14",
+          "yhat": 17.5,
+          "baseline": 13.57,
+          "lower": 14.69,
+          "upper": 20.31
+        }
+      ]
+    },
+    {
+      "branch_id": "BR-ALM-02",
+      "specialty": "therapy",
+      "avg_daily_28d": 15.54,
+      "last_7d_mean": 16.14,
+      "residual_std": 1.538,
+      "weekday_means": {
+        "1": 20.25,
+        "2": 20.5,
+        "3": 19.75,
+        "4": 21.5,
+        "5": 21.0,
+        "6": 5.75
+      },
+      "forecast": [
+        {
+          "date": "2026-12-08",
+          "yhat": 20.5,
+          "baseline": 16.14,
+          "lower": 18.53,
+          "upper": 22.47
+        },
+        {
+          "date": "2026-12-09",
+          "yhat": 19.75,
+          "baseline": 16.14,
+          "lower": 17.78,
+          "upper": 21.72
+        },
+        {
+          "date": "2026-12-10",
+          "yhat": 21.5,
+          "baseline": 16.14,
+          "lower": 19.53,
+          "upper": 23.47
+        },
+        {
+          "date": "2026-12-11",
+          "yhat": 21.0,
+          "baseline": 16.14,
+          "lower": 19.03,
+          "upper": 22.97
+        },
+        {
+          "date": "2026-12-12",
+          "yhat": 5.75,
+          "baseline": 16.14,
+          "lower": 3.78,
+          "upper": 7.72
+        },
+        {
+          "date": "2026-12-13",
+          "yhat": 0.0,
+          "baseline": 0.0,
+          "lower": 0.0,
+          "upper": 1.97
+        },
+        {
+          "date": "2026-12-14",
+          "yhat": 20.25,
+          "baseline": 16.14,
+          "lower": 18.28,
+          "upper": 22.22
+        }
+      ]
+    },
+    {
+      "branch_id": "BR-AST-01",
+      "specialty": "cardiology",
+      "avg_daily_28d": 4.86,
+      "last_7d_mean": 4.71,
+      "residual_std": 0.864,
+      "weekday_means": {
+        "1": 6.75,
+        "2": 6.0,
+        "3": 5.25,
+        "4": 5.75,
+        "5": 5.75,
+        "6": 4.5
+      },
+      "forecast": [
+        {
+          "date": "2026-12-08",
+          "yhat": 6.0,
+          "baseline": 4.71,
+          "lower": 4.89,
+          "upper": 7.11
+        },
+        {
+          "date": "2026-12-09",
+          "yhat": 5.25,
+          "baseline": 4.71,
+          "lower": 4.14,
+          "upper": 6.36
+        },
+        {
+          "date": "2026-12-10",
+          "yhat": 5.75,
+          "baseline": 4.71,
+          "lower": 4.64,
+          "upper": 6.86
+        },
+        {
+          "date": "2026-12-11",
+          "yhat": 5.75,
+          "baseline": 4.71,
+          "lower": 4.64,
+          "upper": 6.86
+        },
+        {
+          "date": "2026-12-12",
+          "yhat": 4.5,
+          "baseline": 4.71,
+          "lower": 3.39,
+          "upper": 5.61
+        },
+        {
+          "date": "2026-12-13",
+          "yhat": 0.0,
+          "baseline": 0.0,
+          "lower": 0.0,
+          "upper": 1.11
+        },
+        {
+          "date": "2026-12-14",
+          "yhat": 6.75,
+          "baseline": 4.71,
+          "lower": 5.64,
+          "upper": 7.86
+        }
+      ]
+    },
+    {
+      "branch_id": "BR-AST-01",
+      "specialty": "dermatology",
+      "avg_daily_28d": 5.61,
+      "last_7d_mean": 5.57,
+      "residual_std": 1.224,
+      "weekday_means": {
+        "1": 7.75,
+        "2": 6.5,
+        "3": 7.5,
+        "4": 6.0,
+        "5": 6.75,
+        "6": 4.75
+      },
+      "forecast": [
+        {
+          "date": "2026-12-08",
+          "yhat": 6.5,
+          "baseline": 5.57,
+          "lower": 4.93,
+          "upper": 8.07
+        },
+        {
+          "date": "2026-12-09",
+          "yhat": 7.5,
+          "baseline": 5.57,
+          "lower": 5.93,
+          "upper": 9.07
+        },
+        {
+          "date": "2026-12-10",
+          "yhat": 6.0,
+          "baseline": 5.57,
+          "lower": 4.43,
+          "upper": 7.57
+        },
+        {
+          "date": "2026-12-11",
+          "yhat": 6.75,
+          "baseline": 5.57,
+          "lower": 5.18,
+          "upper": 8.32
+        },
+        {
+          "date": "2026-12-12",
+          "yhat": 4.75,
+          "baseline": 5.57,
+          "lower": 3.18,
+          "upper": 6.32
+        },
+        {
+          "date": "2026-12-13",
+          "yhat": 0.0,
+          "baseline": 0.0,
+          "lower": 0.0,
+          "upper": 1.57
+        },
+        {
+          "date": "2026-12-14",
+          "yhat": 7.75,
+          "baseline": 5.57,
+          "lower": 6.18,
+          "upper": 9.32
+        }
+      ]
+    },
+    {
+      "branch_id": "BR-AST-01",
+      "specialty": "endocrinology",
+      "avg_daily_28d": 4.36,
+      "last_7d_mean": 4.71,
+      "residual_std": 1.236,
+      "weekday_means": {
+        "1": 6.0,
+        "2": 6.25,
+        "3": 7.25,
+        "4": 7.0,
+        "5": 4.0,
+        "6": 0.0
+      },
+      "forecast": [
+        {
+          "date": "2026-12-08",
+          "yhat": 6.25,
+          "baseline": 4.71,
+          "lower": 4.67,
+          "upper": 7.83
+        },
+        {
+          "date": "2026-12-09",
+          "yhat": 7.25,
+          "baseline": 4.71,
+          "lower": 5.67,
+          "upper": 8.83
+        },
+        {
+          "date": "2026-12-10",
+          "yhat": 7.0,
+          "baseline": 4.71,
+          "lower": 5.42,
+          "upper": 8.58
+        },
+        {
+          "date": "2026-12-11",
+          "yhat": 4.0,
+          "baseline": 4.71,
+          "lower": 2.42,
+          "upper": 5.58
+        },
+        {
+          "date": "2026-12-12",
+          "yhat": 0.0,
+          "baseline": 4.71,
+          "lower": 0.0,
+          "upper": 1.58
+        },
+        {
+          "date": "2026-12-13",
+          "yhat": 0.0,
+          "baseline": 0.0,
+          "lower": 0.0,
+          "upper": 1.58
+        },
+        {
+          "date": "2026-12-14",
+          "yhat": 6.0,
+          "baseline": 4.71,
+          "lower": 4.42,
+          "upper": 7.58
+        }
+      ]
+    },
+    {
+      "branch_id": "BR-AST-01",
+      "specialty": "neurology",
+      "avg_daily_28d": 6.57,
+      "last_7d_mean": 6.57,
+      "residual_std": 0.968,
+      "weekday_means": {
+        "1": 8.0,
+        "2": 7.75,
+        "3": 8.0,
+        "4": 8.25,
+        "5": 7.75,
+        "6": 6.25
+      },
+      "forecast": [
+        {
+          "date": "2026-12-08",
+          "yhat": 7.75,
+          "baseline": 6.57,
+          "lower": 6.51,
+          "upper": 8.99
+        },
+        {
+          "date": "2026-12-09",
+          "yhat": 8.0,
+          "baseline": 6.57,
+          "lower": 6.76,
+          "upper": 9.24
+        },
+        {
+          "date": "2026-12-10",
+          "yhat": 8.25,
+          "baseline": 6.57,
+          "lower": 7.01,
+          "upper": 9.49
+        },
+        {
+          "date": "2026-12-11",
+          "yhat": 7.75,
+          "baseline": 6.57,
+          "lower": 6.51,
+          "upper": 8.99
+        },
+        {
+          "date": "2026-12-12",
+          "yhat": 6.25,
+          "baseline": 6.57,
+          "lower": 5.01,
+          "upper": 7.49
+        },
+        {
+          "date": "2026-12-13",
+          "yhat": 0.0,
+          "baseline": 0.0,
+          "lower": 0.0,
+          "upper": 1.24
+        },
+        {
+          "date": "2026-12-14",
+          "yhat": 8.0,
+          "baseline": 6.57,
+          "lower": 6.76,
+          "upper": 9.24
+        }
+      ]
+    },
+    {
+      "branch_id": "BR-AST-01",
+      "specialty": "pediatrics",
+      "avg_daily_28d": 8.04,
+      "last_7d_mean": 7.86,
+      "residual_std": 1.063,
+      "weekday_means": {
+        "1": 12.75,
+        "2": 11.75,
+        "3": 11.25,
+        "4": 11.25,
+        "5": 9.25,
+        "6": 0.0
+      },
+      "forecast": [
+        {
+          "date": "2026-12-08",
+          "yhat": 11.75,
+          "baseline": 7.86,
+          "lower": 10.39,
+          "upper": 13.11
+        },
+        {
+          "date": "2026-12-09",
+          "yhat": 11.25,
+          "baseline": 7.86,
+          "lower": 9.89,
+          "upper": 12.61
+        },
+        {
+          "date": "2026-12-10",
+          "yhat": 11.25,
+          "baseline": 7.86,
+          "lower": 9.89,
+          "upper": 12.61
+        },
+        {
+          "date": "2026-12-11",
+          "yhat": 9.25,
+          "baseline": 7.86,
+          "lower": 7.89,
+          "upper": 10.61
+        },
+        {
+          "date": "2026-12-12",
+          "yhat": 0.0,
+          "baseline": 7.86,
+          "lower": 0.0,
+          "upper": 1.36
+        },
+        {
+          "date": "2026-12-13",
+          "yhat": 0.0,
+          "baseline": 0.0,
+          "lower": 0.0,
+          "upper": 1.36
+        },
+        {
+          "date": "2026-12-14",
+          "yhat": 12.75,
+          "baseline": 7.86,
+          "lower": 11.39,
+          "upper": 14.11
+        }
+      ]
+    },
+    {
+      "branch_id": "BR-AST-01",
+      "specialty": "therapy",
+      "avg_daily_28d": 9.57,
+      "last_7d_mean": 9.71,
+      "residual_std": 1.254,
+      "weekday_means": {
+        "1": 14.0,
+        "2": 13.75,
+        "3": 12.75,
+        "4": 13.5,
+        "5": 13.0,
+        "6": 0.0
+      },
+      "forecast": [
+        {
+          "date": "2026-12-08",
+          "yhat": 13.75,
+          "baseline": 9.71,
+          "lower": 12.15,
+          "upper": 15.35
+        },
+        {
+          "date": "2026-12-09",
+          "yhat": 12.75,
+          "baseline": 9.71,
+          "lower": 11.15,
+          "upper": 14.35
+        },
+        {
+          "date": "2026-12-10",
+          "yhat": 13.5,
+          "baseline": 9.71,
+          "lower": 11.9,
+          "upper": 15.1
+        },
+        {
+          "date": "2026-12-11",
+          "yhat": 13.0,
+          "baseline": 9.71,
+          "lower": 11.4,
+          "upper": 14.6
+        },
+        {
+          "date": "2026-12-12",
+          "yhat": 0.0,
+          "baseline": 9.71,
+          "lower": 0.0,
+          "upper": 1.6
+        },
+        {
+          "date": "2026-12-13",
+          "yhat": 0.0,
+          "baseline": 0.0,
+          "lower": 0.0,
+          "upper": 1.6
+        },
+        {
+          "date": "2026-12-14",
+          "yhat": 14.0,
+          "baseline": 9.71,
+          "lower": 12.4,
+          "upper": 15.6
+        }
+      ]
+    },
+    {
+      "branch_id": "BR-SHY-01",
+      "specialty": "cardiology",
+      "avg_daily_28d": 4.61,
+      "last_7d_mean": 4.86,
+      "residual_std": 0.908,
+      "weekday_means": {
+        "1": 7.0,
+        "2": 6.0,
+        "3": 6.75,
+        "4": 6.0,
+        "5": 6.5,
+        "6": 0.0
+      },
+      "forecast": [
+        {
+          "date": "2026-12-08",
+          "yhat": 6.0,
+          "baseline": 4.86,
+          "lower": 4.84,
+          "upper": 7.16
+        },
+        {
+          "date": "2026-12-09",
+          "yhat": 6.75,
+          "baseline": 4.86,
+          "lower": 5.59,
+          "upper": 7.91
+        },
+        {
+          "date": "2026-12-10",
+          "yhat": 6.0,
+          "baseline": 4.86,
+          "lower": 4.84,
+          "upper": 7.16
+        },
+        {
+          "date": "2026-12-11",
+          "yhat": 6.5,
+          "baseline": 4.86,
+          "lower": 5.34,
+          "upper": 7.66
+        },
+        {
+          "date": "2026-12-12",
+          "yhat": 0.0,
+          "baseline": 4.86,
+          "lower": 0.0,
+          "upper": 1.16
+        },
+        {
+          "date": "2026-12-13",
+          "yhat": 0.0,
+          "baseline": 0.0,
+          "lower": 0.0,
+          "upper": 1.16
+        },
+        {
+          "date": "2026-12-14",
+          "yhat": 7.0,
+          "baseline": 4.86,
+          "lower": 5.84,
+          "upper": 8.16
+        }
+      ]
+    },
+    {
+      "branch_id": "BR-SHY-01",
+      "specialty": "dermatology",
+      "avg_daily_28d": 4.43,
+      "last_7d_mean": 4.29,
+      "residual_std": 1.215,
+      "weekday_means": {
+        "1": 6.0,
+        "2": 6.0,
+        "3": 4.0,
+        "4": 6.0,
+        "5": 6.0,
+        "6": 3.0
+      },
+      "forecast": [
+        {
+          "date": "2026-12-08",
+          "yhat": 6.0,
+          "baseline": 4.29,
+          "lower": 4.45,
+          "upper": 7.55
+        },
+        {
+          "date": "2026-12-09",
+          "yhat": 4.0,
+          "baseline": 4.29,
+          "lower": 2.45,
+          "upper": 5.55
+        },
+        {
+          "date": "2026-12-10",
+          "yhat": 6.0,
+          "baseline": 4.29,
+          "lower": 4.45,
+          "upper": 7.55
+        },
+        {
+          "date": "2026-12-11",
+          "yhat": 6.0,
+          "baseline": 4.29,
+          "lower": 4.45,
+          "upper": 7.55
+        },
+        {
+          "date": "2026-12-12",
+          "yhat": 3.0,
+          "baseline": 4.29,
+          "lower": 1.45,
+          "upper": 4.55
+        },
+        {
+          "date": "2026-12-13",
+          "yhat": 0.0,
+          "baseline": 0.0,
+          "lower": 0.0,
+          "upper": 1.55
+        },
+        {
+          "date": "2026-12-14",
+          "yhat": 6.0,
+          "baseline": 4.29,
+          "lower": 4.45,
+          "upper": 7.55
+        }
+      ]
+    },
+    {
+      "branch_id": "BR-SHY-01",
+      "specialty": "pediatrics",
+      "avg_daily_28d": 11.79,
+      "last_7d_mean": 11.86,
+      "residual_std": 2.091,
+      "weekday_means": {
+        "1": 16.75,
+        "2": 12.0,
+        "3": 15.75,
+        "4": 15.25,
+        "5": 12.5,
+        "6": 10.25
+      },
+      "forecast": [
+        {
+          "date": "2026-12-08",
+          "yhat": 12.0,
+          "baseline": 11.86,
+          "lower": 9.32,
+          "upper": 14.68
+        },
+        {
+          "date": "2026-12-09",
+          "yhat": 15.75,
+          "baseline": 11.86,
+          "lower": 13.07,
+          "upper": 18.43
+        },
+        {
+          "date": "2026-12-10",
+          "yhat": 15.25,
+          "baseline": 11.86,
+          "lower": 12.57,
+          "upper": 17.93
+        },
+        {
+          "date": "2026-12-11",
+          "yhat": 12.5,
+          "baseline": 11.86,
+          "lower": 9.82,
+          "upper": 15.18
+        },
+        {
+          "date": "2026-12-12",
+          "yhat": 10.25,
+          "baseline": 11.86,
+          "lower": 7.57,
+          "upper": 12.93
+        },
+        {
+          "date": "2026-12-13",
+          "yhat": 0.0,
+          "baseline": 0.0,
+          "lower": 0.0,
+          "upper": 2.68
+        },
+        {
+          "date": "2026-12-14",
+          "yhat": 16.75,
+          "baseline": 11.86,
+          "lower": 14.07,
+          "upper": 19.43
+        }
+      ]
+    },
+    {
+      "branch_id": "BR-SHY-01",
+      "specialty": "therapy",
+      "avg_daily_28d": 14.71,
+      "last_7d_mean": 16.14,
+      "residual_std": 2.17,
+      "weekday_means": {
+        "1": 18.0,
+        "2": 19.5,
+        "3": 20.5,
+        "4": 19.75,
+        "5": 19.75,
+        "6": 5.5
+      },
+      "forecast": [
+        {
+          "date": "2026-12-08",
+          "yhat": 19.5,
+          "baseline": 16.14,
+          "lower": 16.72,
+          "upper": 22.28
+        },
+        {
+          "date": "2026-12-09",
+          "yhat": 20.5,
+          "baseline": 16.14,
+          "lower": 17.72,
+          "upper": 23.28
+        },
+        {
+          "date": "2026-12-10",
+          "yhat": 19.75,
+          "baseline": 16.14,
+          "lower": 16.97,
+          "upper": 22.53
+        },
+        {
+          "date": "2026-12-11",
+          "yhat": 19.75,
+          "baseline": 16.14,
+          "lower": 16.97,
+          "upper": 22.53
+        },
+        {
+          "date": "2026-12-12",
+          "yhat": 5.5,
+          "baseline": 16.14,
+          "lower": 2.72,
+          "upper": 8.28
+        },
+        {
+          "date": "2026-12-13",
+          "yhat": 0.0,
+          "baseline": 0.0,
+          "lower": 0.0,
+          "upper": 2.78
+        },
+        {
+          "date": "2026-12-14",
+          "yhat": 18.0,
+          "baseline": 16.14,
+          "lower": 15.22,
+          "upper": 20.78
+        }
+      ]
+    }
+  ],
+  "network": {
+    "dates": [
+      "2026-12-08",
+      "2026-12-09",
+      "2026-12-10",
+      "2026-12-11",
+      "2026-12-12",
+      "2026-12-13",
+      "2026-12-14"
+    ],
+    "yhat_totals": [
+      214.75,
+      220.0,
+      222.5,
+      207.5,
+      78.5,
+      0.0,
+      222.75
+    ],
+    "baseline_totals": [
+      169.29,
+      169.29,
+      169.29,
+      169.29,
+      169.29,
+      0.0,
+      169.29
+    ]
+  },
+  "reproduce": {
+    "command": "python -m medflow_ml.train_demand",
+    "seed": 42
+  },
+  "limitations": [
+    "Горизонт ограничен 7 днями: на более длинных горизонтах ошибка растёт.",
+    "Праздники и кампании не моделируются.",
+    "Воскресенье — нерабочий день сети, прогноз фиксирован 0."
+  ]
+}

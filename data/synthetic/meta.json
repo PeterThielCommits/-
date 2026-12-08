@@ -1,0 +1,49 @@
+{
+  "anchor_date": "2026-12-07",
+  "demo_now": "2026-12-07T11:00:00+05:00",
+  "seed": 42,
+  "dataset_version": "synthetic-2026.12.07-v1-seed42",
+  "history_start": "2026-09-08",
+  "forecast_start": "2026-12-08",
+  "forecast_end": "2026-12-14",
+  "generated_at": "2026-12-07T11:00:00+05:00",
+  "horizon_end": "2026-12-21",
+  "counts": {
+    "branches": 4,
+    "specialties": 6,
+    "rooms": 18,
+    "doctors": 24,
+    "shifts": 1948,
+    "patients": 2600,
+    "appointments": 17307,
+    "appointments_history": 15026,
+    "appointments_future": 2281,
+    "slots": 4125,
+    "slots_free": 1751,
+    "waitlist": 44
+  },
+  "facts": {
+    "branches": 4,
+    "specialties": 6,
+    "rooms": 18,
+    "doctors": 24,
+    "shifts": 1948,
+    "patients": 2600,
+    "appointments": 17307,
+    "appointments_history": 15026,
+    "appointments_future": 2281,
+    "slots": 4125,
+    "slots_free": 1751,
+    "waitlist": 44,
+    "by_status": {
+      "attended": 11571,
+      "no_show": 2426,
+      "cancelled": 1029,
+      "scheduled": 2281
+    },
+    "no_show_rate_trainable": 0.17332285489747803,
+    "cancellation_rate": 0.059455711561795806,
+    "history_days": 90,
+    "free_slot_minutes": 41670
+  }
+}

@@ -1,0 +1,56 @@
+# Полный стек для тех, кто предпочитает Docker.
+#
+#   docker compose up --build        # http://localhost:3000
+#   docker compose --profile db up   # + отдельный PostgreSQL на :5432
+#
+# По умолчанию приложение использует встроенный PGlite и не требует внешней БД.
+version: '3.9'
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: infra/Dockerfile
+    container_name: medflow-web
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      MEDFLOW_DEMO_NOW: '2026-12-07T11:00:00+05:00'
+      MEDFLOW_DATASET_SEED: '42'
+      MEDFLOW_ML_ENABLED: 'true'
+      # По умолчанию — встроенный Postgres-WASM внутри контейнера:
+      MEDFLOW_DB_DRIVER: ${MEDFLOW_DB_DRIVER:-pglite}
+      # Для внешней БД: раскомментируйте и запустите профиль db
+      # DATABASE_URL: postgresql://medflow:medflow@db:5432/medflow
+      # MEDFLOW_DB_DRIVER: postgres
+    ports:
+      - '3000:3000'
+    healthcheck:
+      test: ['CMD', 'node', '-e', "fetch('http://localhost:3000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    container_name: medflow-db
+    profiles: ['db']
+    environment:
+      POSTGRES_USER: medflow
+      POSTGRES_PASSWORD: medflow
+      POSTGRES_DB: medflow
+    ports:
+      - '5432:5432'
+    volumes:
+      - medflow-db:/var/lib/postgresql/data
+      - ./database/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U medflow -d medflow']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  medflow-db:

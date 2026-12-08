@@ -86,6 +86,8 @@ export interface SimulationResult {
   delta: {
     attended_visits: number;
     attended_pct: number;
+    /** 80-процентный интервал прироста визитов (P10–P90), бутстрэп по вероятностям модели. */
+    interval: { p10: number; p50: number; p90: number; iterations: number; seed: number } | null;
     saved_minutes: number;
     no_show_minutes_saved: number;
     utilization_pp: number | null;
@@ -147,6 +149,71 @@ export interface FlowAggregate {
  * Всё, что здесь есть, — сумма вероятностей: никакой скрытой логики и никакого доступа к БД,
  * поэтому результат легко проверить «на бумаге».
  */
+/**
+ * Бутстрэп прироста визитов: сэмплируем явку каждой записи по её вероятности.
+ *
+ * Зачем: точечная оценка «+28 визитов» выглядит точнее, чем есть на самом деле. Мы честно
+ * показываем коридор P10–P90, который получается, если каждая запись приходит/не приходит
+ * случайно со своей вероятностью. PRNG детерминирован (seed), поэтому цифры воспроизводимы.
+ */
+export function bootstrapAttendanceDelta(
+  items: ScoredAppointment[],
+  covered: Set<string>,
+  options: { iterations?: number; seed?: number } = {},
+): { p10: number; p50: number; p90: number; mean: number; iterations: number; seed: number } {
+  const iterations = Math.max(1, Math.min(options.iterations ?? 300, 2000));
+  const seed = options.seed ?? 42;
+  let state = seed >>> 0;
+  const uniform = () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+
+  // Парная выборка: для каждой записи берём один латентный порог «склонности прийти» и
+  // сравниваем его с вероятностью неявки до и после напоминания. Поэтому запись, которую
+  // напоминание не меняет, не добавляет случайного шума: прирост появляется только там,
+  // где сценарий реально улучшил шанс прихода.
+  const deltas: number[] = [];
+  for (let iteration = 0; iteration < iterations; iteration += 1) {
+    let delta = 0;
+    for (const item of items) {
+      const threshold = uniform();
+      const base = clampProbability(item.probability);
+      const scenario = covered.has(item.id) ? clampProbability(item.upgraded) : base;
+      const attendedBase = threshold >= base ? 1 : 0;
+      const attendedScenario = threshold >= scenario ? 1 : 0;
+      delta += attendedScenario - attendedBase;
+    }
+    deltas.push(delta);
+  }
+
+  deltas.sort((a, b) => a - b);
+  const percentile = (value: number) => {
+    const position = (deltas.length - 1) * value;
+    const lower = Math.floor(position);
+    const upper = Math.ceil(position);
+    if (lower === upper) return deltas[lower];
+    return deltas[lower] + (deltas[upper] - deltas[lower]) * (position - lower);
+  };
+  const mean = deltas.reduce((sum, value) => sum + value, 0) / deltas.length;
+  return {
+    p10: Math.round(percentile(0.1)),
+    p50: Math.round(percentile(0.5)),
+    p90: Math.round(percentile(0.9)),
+    mean: Math.round(mean * 10) / 10,
+    iterations,
+    seed,
+  };
+}
+
+const clampProbability = (value: number | null | undefined) => {
+  if (value === null || value === undefined || Number.isNaN(value)) return 0;
+  return Math.min(1, Math.max(0, value));
+};
+
 export function aggregateFlow(items: ScoredAppointment[], covered: Set<string>): FlowAggregate {
   let baselineAttended = 0;
   let scenarioAttended = 0;
@@ -285,16 +352,17 @@ export async function simulateScenario(
   const coveredCount = Math.round((targetPool.length * input.reminders_pct) / 100);
   const covered = new Set(targetPool.slice(0, coveredCount).map((item) => item.row.appointment_id));
 
-  const flow = aggregateFlow(
-    scored.map((item) => ({
-      id: String(item.row.appointment_id),
-      probability: item.probability,
-      upgraded: item.upgraded,
-      duration: item.duration,
-      day: item.day,
-    })),
-    covered,
-  );
+  const flowItems: ScoredAppointment[] = scored.map((item) => ({
+    id: String(item.row.appointment_id),
+    probability: item.probability,
+    upgraded: item.upgraded,
+    duration: item.duration,
+    day: item.day,
+  }));
+  const flow = aggregateFlow(flowItems, covered);
+  // Коридор считаем всегда (в том числе при нулевом покрытии): тогда «ноль» — это ноль,
+  // а не отсутствие поля, и клиенту не нужно угадывать смысл null.
+  const interval = flowItems.length > 0 ? bootstrapAttendanceDelta(flowItems, covered) : null;
   const { per_day: perDay } = flow;
   const baselineAttended = flow.baseline_attended;
   const scenarioAttended = flow.scenario_attended;
@@ -418,6 +486,7 @@ export async function simulateScenario(
     delta: {
       attended_visits: round(attendedDelta, 1),
       attended_pct: baselineAttended > 0 ? round((attendedDelta / baselineAttended) * 100, 1) : 0,
+      interval,
       saved_minutes: round(freedMinutes, 0),
       no_show_minutes_saved: round(scenarioNoShowMinutes === 0 ? 0 : savedMinutes, 0),
       utilization_pp:

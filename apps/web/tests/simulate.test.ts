@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aggregateFlow, normalizeInput, type ScoredAppointment } from '../src/core/simulate';
+import { aggregateFlow, bootstrapAttendanceDelta, normalizeInput, type ScoredAppointment } from '../src/core/simulate';
 
 /**
  * Симулятор — это математика по вероятностям, поэтому проверять его нужно как математику:
@@ -107,5 +107,44 @@ describe('aggregateFlow', () => {
     const flow = aggregateFlow([unscored], new Set(['APT-9']));
     expect(flow.baseline_attended).toBe(1);
     expect(flow.saved_minutes).toBe(0);
+  });
+});
+
+describe('bootstrapAttendanceDelta', () => {
+  const items = [
+    item({ id: 'A', probability: 0.6, upgraded: 0.3 }),
+    item({ id: 'B', probability: 0.4, upgraded: 0.2 }),
+    item({ id: 'C', probability: 0.2, upgraded: 0.1 }),
+  ];
+
+  it('коридор упорядочен: P10 ≤ P50 ≤ P90', () => {
+    const band = bootstrapAttendanceDelta(items, new Set(['A', 'B']), { iterations: 200 });
+    expect(band.p10).toBeLessThanOrEqual(band.p50);
+    expect(band.p50).toBeLessThanOrEqual(band.p90);
+  });
+
+  it('среднее близко к точечной оценке прироста', () => {
+    const band = bootstrapAttendanceDelta(items, new Set(['A', 'B', 'C']), { iterations: 800 });
+    // Ожидаемый прирост = 0.3 + 0.2 + 0.1 = 0.6 визита.
+    expect(band.mean).toBeGreaterThan(0.35);
+    expect(band.mean).toBeLessThan(0.85);
+  });
+
+  it('без покрытия прирост нулевой на всех перцентилях', () => {
+    const band = bootstrapAttendanceDelta(items, new Set(), { iterations: 100 });
+    expect(band.p10).toBe(0);
+    expect(band.p90).toBe(0);
+  });
+
+  it('детерминирован при одинаковом seed', () => {
+    const first = bootstrapAttendanceDelta(items, new Set(['A']), { iterations: 150, seed: 7 });
+    const second = bootstrapAttendanceDelta(items, new Set(['A']), { iterations: 150, seed: 7 });
+    expect(first).toEqual(second);
+  });
+
+  it('не выходит за пределы числа покрытых записей', () => {
+    const band = bootstrapAttendanceDelta(items, new Set(['A', 'B', 'C']), { iterations: 200 });
+    expect(band.p90).toBeLessThanOrEqual(items.length);
+    expect(band.p10).toBeGreaterThanOrEqual(-items.length);
   });
 });

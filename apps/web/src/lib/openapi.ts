@@ -525,6 +525,27 @@ export function buildOpenApiSpec(baseUrl = 'http://localhost:3000') {
           responses: responses({ type: 'object' }),
         },
       },
+      '/plan/capacity': {
+        get: {
+          tags: ['decisions'],
+          summary: 'План смен: спрос в минутах против мощности на 7 дней',
+          description:
+            'Сводит прогноз спроса с реальными сменами и открытыми слотами. Две оси дефицита: ' +
+            'минуты врачей (нужны смены) и свободные слоты (нужно открыть окна под запись). ' +
+            'Возвращает разбивку по дням и специальностям, допущения и ограничения.',
+          parameters: [
+            {
+              name: 'days',
+              in: 'query',
+              required: false,
+              description: 'Горизонт плана; поддерживается только 7 дней (иное значение → 400)',
+              schema: { type: 'integer', enum: [7], default: 7 },
+            },
+            ...filterParams,
+          ],
+          responses: responses({ type: 'object' }),
+        },
+      },
       '/report/weekly': {
         get: {
           tags: ['report'],

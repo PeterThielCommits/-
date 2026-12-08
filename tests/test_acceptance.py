@@ -1,4 +1,4 @@
-"""Приёмочные тесты MEDFLOW INTELLIGENCE (AT-01 … AT-14).
+"""Приёмочные тесты MEDFLOW INTELLIGENCE (AT-01 … AT-16).
 
 Каждый тест соответствует пункту приёмочного сценария из ТЗ. Тесты работают через публичный
 HTTP API — то есть проверяют ровно то, что видит жюри, а не внутренние функции.
@@ -462,3 +462,41 @@ def test_at14_search_and_weekly_report_are_consistent():
     assert len(report["headline"]) == 4
     assert report["actions"], "отчёт обязан содержать действия на следующую неделю"
     assert report["model"]["version"], "отчёт обязан содержать паспорт модели"
+
+
+def test_at15_shift_plan_matches_forecast():
+    """AT-15: план смен согласован с прогнозом спроса и честно показывает дефицит."""
+    plan = api_get("/plan/capacity")
+    assert len(plan["days"]) == 7, "горизонт плана должен быть 7 дней"
+    forecast = api_get("/forecasts/demand")
+
+    planned_visits = sum(day["visits"] for day in plan["days"])
+    assert abs(planned_visits - round(forecast["totals"]["forecast"])) <= 10, "план и прогноз расходятся"
+
+    for day in plan["days"]:
+        assert day["slot_gap"] >= 0
+        assert day["status"] in {"ok", "tight", "deficit"}
+        if day["status"] == "deficit":
+            assert day["slot_gap"] > 0 or day["gap_minutes"] > 0
+    assert plan["summary"]["slots_needed"] == sum(day["slot_gap"] for day in plan["days"])
+    assert plan["meta"]["avg_duration_minutes"] > 0
+    assert plan["assumptions"] and plan["limitations"]
+
+    invalid = get("/plan/capacity", params={"days": 14})
+    assert invalid.status_code == 400
+    assert invalid.json()["error"]["code"] == "validation_error"
+
+
+def test_at16_simulator_interval_is_honest():
+    """AT-16: симулятор отдаёт коридор P10–P90, а без напоминаний прирост строго нулевой."""
+    scenario = payload(post("/simulate", json={"reminders_pct": 60}))
+    interval = scenario["delta"]["interval"]
+    assert interval is not None
+    assert interval["p10"] <= interval["p50"] <= interval["p90"]
+    assert interval["p10"] >= 0
+    assert interval["p90"] <= scenario["population"]["future_appointments"]
+    assert abs(interval["mean"] - scenario["delta"]["attended_visits"]) <= 3, "коридор расходится с оценкой"
+
+    baseline = payload(post("/simulate", json={}))
+    assert baseline["delta"]["interval"]["p90"] == 0, "без напоминаний прирост обязан быть нулевым"
+    assert baseline["delta"]["saved_minutes"] == 0

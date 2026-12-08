@@ -61,7 +61,10 @@
 Общие компоненты: `components/ui.tsx` (Card, Badge, Drawer, MetricCard, BarList, EmptyState,
 ErrorState, Skeleton…), `components/charts.tsx` (Recharts-обёртки с русскими подписями),
 `components/providers.tsx` (фильтры в URL, роль и язык в localStorage+cookie, тосты),
-`components/shell.tsx` (навигация, переключатели, футер со снимком данных).
+`components/shell.tsx` (навигация, переключатели, футер со снимком данных),
+`components/command-palette.tsx` (⌘K, combobox/listbox),
+`components/saved-views.tsx` (наборы фильтров в localStorage),
+`components/demo-tour.tsx` (гид из 6 шагов).
 
 **Принципы UI**, зашитые в компоненты, а не в договорённости:
 
@@ -281,7 +284,7 @@ services/optimizer      эталонная спецификация движка
 data/synthetic          CSV-датасет и meta.json
 docs                    эта документация
 scripts                 verify.sh (полная проверка), хелперы
-tests                   приёмочные тесты AT-01…AT-12
+tests                   приёмочные тесты AT-01…AT-14
 infra                   Dockerfile
 ```
 

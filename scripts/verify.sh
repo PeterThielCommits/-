@@ -135,7 +135,7 @@ if [ "$SERVER_READY" -ne 1 ]; then
   skip "приёмка пропущена без сервера"
 elif "$PY" -c 'import pytest, requests' >/dev/null 2>&1; then
   if (cd "$REPO_ROOT" && BASE_URL="$BASE_URL" SKIP_SEED=1 "$PY" -m pytest tests/test_acceptance.py -q) >>"$LOG" 2>&1; then
-    ok "pytest: 12 сценариев приёмки"
+    ok "pytest: 14 сценариев приёмки"
   else
     bad "pytest приёмки (см. $LOG)"
   fi

@@ -15,6 +15,8 @@ export interface SeedResult {
 }
 
 const FK_SAFE_DELETE_ORDER = [
+  'patient_requests',
+  'unmet_demand',
   'audit_events',
   'outreach_tasks',
   'recommendations',

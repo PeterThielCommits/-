@@ -21,6 +21,7 @@ import { apiPost, buildQuery } from '@/lib/client';
 import type { SimulationInput, SimulationResult, SimulationTarget } from '@/core/simulate';
 import { dayMonthWeekdayRu, formatMinutes } from '@/lib/time';
 import { downloadCsv } from '@/lib/csv';
+import { WhatIfPanel } from '@/components/whatif-panel';
 
 /**
  * Симулятор недели: «что будет, если охватить напоминанием N % рискованных записей
@@ -496,6 +497,9 @@ export default function SimulatorPage() {
             </>
           ) : null}
         </div>
+      </div>
+      <div className="mt-4">
+        <WhatIfPanel />
       </div>
     </div>
   );

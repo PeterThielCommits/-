@@ -3,6 +3,7 @@
 import { ensureReady, getDb } from '../lib/db';
 import { getClinicContext, type ClinicContext } from './context';
 import { invalidateCache } from '../lib/cache';
+import { newId } from '../lib/ids';
 import { ROLE_LABELS, type DemoRole } from './config';
 
 export interface AuditItem {
@@ -137,7 +138,7 @@ export async function writeAuditEvent(params: {
 }): Promise<string> {
   await ensureReady();
   const db = await getDb();
-  const id = `AUD-${Date.now().toString(36).toUpperCase()}-${Math.floor(Math.random() * 10_000)}`;
+  const id = newId('AUD');
   await db.query(
     `INSERT INTO audit_events (id, recommendation_id, entity_type, entity_id, actor_role, action, reason_code, reason, payload, created_at)
      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10)`,

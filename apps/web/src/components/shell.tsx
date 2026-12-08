@@ -104,6 +104,43 @@ const NAV: NavItem[] = [
     ),
   },
   {
+    href: '/intelligence',
+    key: 'nav.intelligence',
+    label: 'Аналитика мощности',
+    group: 'operations',
+    icon: icon(
+      <>
+        <rect x="3" y="3" width="7" height="7" rx="1" />
+        <rect x="14" y="3" width="7" height="7" rx="1" />
+        <rect x="3" y="14" width="7" height="7" rx="1" />
+        <rect x="14" y="14" width="7" height="7" rx="1" />
+      </>,
+    ),
+  },
+  {
+    href: '/demand',
+    key: 'nav.demand',
+    label: 'Неудовлетворённый спрос',
+    group: 'decisions',
+    icon: icon(
+      <>
+        <path d="M4 20V10M10 20V4M16 20v-8M22 20H2" />
+      </>,
+    ),
+  },
+  {
+    href: '/patient',
+    key: 'nav.patient',
+    label: 'Подтверждения пациентов',
+    group: 'decisions',
+    icon: icon(
+      <>
+        <path d="M4 5h16v11H8l-4 4z" />
+        <path d="M8 10h8M8 13h5" />
+      </>,
+    ),
+  },
+  {
     href: '/recommendations',
     key: 'nav.recommendations',
     label: 'Рекомендации',

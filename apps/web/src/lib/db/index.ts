@@ -231,6 +231,8 @@ export async function countRows(db: DbClient): Promise<Record<string, number>> {
     'recommendations',
     'audit_events',
     'outreach_tasks',
+    'unmet_demand',
+    'patient_requests',
   ];
   const counts: Record<string, number> = {};
   for (const table of tables) {

@@ -13,6 +13,7 @@ import { appointmentToRiskInput, predictRisk, simulateAction } from './risk';
 import { SPECIALTY_LABELS } from './config';
 import { writeAuditEvent } from './audit';
 import { clinicDay } from './sql';
+import { newId } from '../lib/ids';
 
 export interface OutreachItem {
   appointment_id: string;
@@ -142,7 +143,7 @@ export async function createOutreachTasks(
       skipped += 1;
       continue;
     }
-    const id = `TSK-${Date.now().toString(36).toUpperCase()}-${ids.length + 1}`;
+    const id = newId('TSK');
     const risk = ctx.mlEnabled ? predictRisk(appointmentToRiskInput(row)) : null;
     const priority = risk && risk.probability >= 0.4 ? 'high' : risk && risk.probability >= 0.2 ? 'medium' : 'low';
     const reason = risk

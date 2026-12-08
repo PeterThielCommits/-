@@ -108,10 +108,10 @@ export const GET = route(async (request) => {
         tags: [...tags].sort(),
         languages: ['ru', 'kz'],
         exports: ['csv', 'print-pdf'],
-        read_only_routes: ['/simulate', '/report/weekly', '/plan/capacity', '/search'],
+        read_only_routes: ['/simulate', '/simulate/whatif', '/report/weekly', '/plan/capacity', '/search'],
         request_id_header: 'x-request-id',
         rate_limit: {
-          scope: 'мутации: симулятор, рекомендации, обзвон, админ',
+          scope: 'мутации: симулятор, рекомендации, обзвон, админ, пациентский канал, спрос',
           requests: WRITE_LIMIT,
           window_seconds: Math.round(WRITE_WINDOW_MS / 1000),
           headers: ['retry-after', 'x-ratelimit-remaining', 'x-ratelimit-reset'],

@@ -66,6 +66,9 @@ input[type='range'] {
 }
 
 .card {
+  /* Grid/flex items default to min-width:auto and would stretch to a wide table or long text,
+     pushing the whole page sideways on phones. */
+  min-width: 0;
   @apply rounded-xl border border-line bg-surface shadow-card;
 }
 

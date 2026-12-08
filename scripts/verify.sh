@@ -84,7 +84,7 @@ run "tsc --noEmit" bash -lc "cd '$WEB' && npx tsc --noEmit"
 
 # ------------------------------------------------------------------ 4. unit
 step "4/8 Юнит-тесты и паритет движка"
-run "vitest run (56 тестов)" bash -lc "cd '$WEB' && npx vitest run --reporter=dot"
+run "vitest run (64 теста)" bash -lc "cd '$WEB' && npx vitest run --reporter=dot"
 if [ -f "$REPO_ROOT/services/optimizer/fixtures.json" ]; then
   if (cd "$REPO_ROOT" && "$PY" services/optimizer/parity_check.py) >>"$LOG" 2>&1; then
     ok "паритет «движок слотов ↔ эталонная спецификация»"
@@ -124,18 +124,18 @@ else
 fi
 
 if [ "$SERVER_READY" -eq 1 ]; then
-  run "e2e: 91 проверка золотого сценария" bash -lc "cd '$WEB' && BASE_URL='$BASE_URL' npx tsx scripts/e2e.ts"
+  run "e2e: 101 проверка золотого сценария" bash -lc "cd '$WEB' && BASE_URL='$BASE_URL' npx tsx scripts/e2e.ts"
 else
   skip "e2e пропущен без сервера"
 fi
 
 # ------------------------------------------------------------------ 7. acceptance
-step "7/8 Приёмочные тесты AT-01 … AT-16"
+step "7/8 Приёмочные тесты AT-01 … AT-18"
 if [ "$SERVER_READY" -ne 1 ]; then
   skip "приёмка пропущена без сервера"
 elif "$PY" -c 'import pytest, requests' >/dev/null 2>&1; then
   if (cd "$REPO_ROOT" && BASE_URL="$BASE_URL" SKIP_SEED=1 "$PY" -m pytest tests/test_acceptance.py -q) >>"$LOG" 2>&1; then
-    ok "pytest: 16 сценариев приёмки"
+    ok "pytest: 18 сценариев приёмки"
   else
     bad "pytest приёмки (см. $LOG)"
   fi
